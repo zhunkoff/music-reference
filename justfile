@@ -72,6 +72,10 @@ build-all $fingers="":
 build-book $language="":
     latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(book), language => $ENV{language});'
 
+# Check both README files against the book's document registry.
+check-readme-anchors:
+    latexmk -norc -r latexmkrc -r scripts/check-readme-anchors.pl -e 'check_readme_anchors();'
+
 # Remove auxiliary files for registered documents.
 clean:
     latexmk -c

@@ -1,0 +1,39 @@
+# Copyright (c) 2026 Sergey Zhunkov.
+# SPDX-License-Identifier: CC-BY-4.0
+
+name: PDF and README checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the Docker image
+        run: docker build --tag music-reference-build .
+
+      - name: Check README anchors and build both books
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            --mount "type=bind,source=$PWD,target=/workspace" \
+            --entrypoint sh music-reference-build -ec '
+              just check-readme-anchors
+              for language in en ru; do
+                just build-book "$language"
+                pdf="build/music-reference.$language.pdf"
+                if [ ! -s "$pdf" ]; then
+                  printf "Missing or empty PDF: %s\n" "$pdf" >&2
+                  exit 1
+                fi
+              done
+            '
