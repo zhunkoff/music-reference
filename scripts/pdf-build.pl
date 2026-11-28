@@ -177,11 +177,25 @@ sub write_book_source {
 }
 
 sub run_latexmk {
-    my ($source, @options) = @_;
+    my ($source, $stem, @options) = @_;
+    print "Building $stem.pdf\n";
     # Reuse the same Perl and latexmk script, including on TeX Live for Windows.
-    my $status = system { $^X } $^X, $0, @options, $source;
+    my $status = system { $^X } $^X, $0, '-silent', @options, $source;
     die "Cannot start latexmk for $source: $!\n" if $status == -1;
-    die "latexmk failed for $source\n" if $status != 0;
+    return if $status == 0;
+
+    # Batch mode keeps the TeX diagnostic in the log instead of printing it.
+    my $log_path = "$stem.log";
+    if (open my $log, '<', $log_path) {
+        my @tail;
+        while (my $line = <$log>) {
+            push @tail, $line;
+            shift @tail if @tail > 40;
+        }
+        close $log;
+        print STDERR "Last lines of $log_path:\n", @tail;
+    }
+    die "latexmk failed for $source\n";
 }
 
 sub build_pdfs {
@@ -225,10 +239,14 @@ sub build_pdfs {
         my $source = $pdf->{document}[0];
         my $accent_input = File::Spec->abs2rel($accent_source, File::Basename::dirname($source));
         $accent_input =~ tr{\\}{/};
-        run_latexmk($source, "-jobname=%A.$pdf->{suffix}", "-usepretex=$pdf->{pretex}\\input{$accent_input}");
+        run_latexmk($source, $pdf->{stem},
+            "-jobname=%A.$pdf->{suffix}", "-usepretex=$pdf->{pretex}\\input{$accent_input}");
     }
-    run_latexmk(write_book_source($book_language, $config->{book}{table_of_contents}, @plan))
-        if defined $book_language;
+    if (defined $book_language) {
+        my $source = write_book_source($book_language, $config->{book}{table_of_contents}, @plan);
+        my $stem = $source =~ s/\.tex\z//r;
+        run_latexmk($source, $stem);
+    }
     exit 0;
 }
 
