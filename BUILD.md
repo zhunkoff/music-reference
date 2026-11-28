@@ -327,6 +327,7 @@ just build-all
 | `just build-guitar-pentatonics en` | Build only the English guitar pentatonic maps |
 | `just build-guitar-improvisation en` | Build only the English guitar improvisation guide |
 | `just build-triads en` | Build only the English guitar triad inversion charts |
+| `just build-worksheets en` | Build only the English music practice worksheets |
 | `just clean` | Remove auxiliary files for registered documents |
 | `just --list` | List available commands |
 
@@ -413,8 +414,8 @@ book:
 ```
 
 With `false`, the first reference section starts on page 1. The setting applies
-to `just build-book` in both languages. For a print check, select landscape A4
-and 100% / actual size.
+to `just build-book` in both languages. For a print check, select A4 at 100% /
+actual size and match each page's orientation.
 
 The build compiles the selected individual variants and includes each once in
 the order defined in [latexmkrc](latexmkrc). The registry supplies the titles
@@ -736,6 +737,55 @@ The files are `capo.en.pdf` and `capo.ru.pdf`. `just build-all` builds both.
 Check the shape columns, capo fret rows, accidentals, and progression labels
 at 100% / actual size on landscape A4 in color and grayscale. Check that the
 reference links open the related sections in both books.
+
+### Music practice worksheets
+
+The [shared TeX source](practice/worksheets/worksheets.tex) produces
+`worksheets.en.pdf` and `worksheets.ru.pdf` beside the source. `just build-all`
+builds both. To build only the worksheet collection, use one of these commands.
+
+```sh
+just build-worksheets en
+just build-worksheets ru
+```
+
+For a direct LuaLaTeX build, set `\ChartLanguage` to `en` (default) or `ru`.
+Each template occupies one A4 page. Use this page order to print
+individual sheets from either standalone PDF.
+
+| Page | Template | Orientation |
+| --- | --- | --- |
+| 1 | Music staff | Landscape |
+| 2 | Music staff | Portrait |
+| 3 | Guitar tablature | Landscape |
+| 4 | Guitar tablature | Portrait |
+| 5 | Staff and tablature | Landscape |
+| 6 | Staff and tablature | Portrait |
+| 7 | Chord grids | Landscape |
+| 8 | Chord grids | Portrait |
+| 9 | Fretboard diagrams | Landscape |
+
+On sheets 1–6, use the centered line for the title and the lower-right line
+for your page number. On the tablature, string 1 (thinnest) is at the top and
+string 6 is at the bottom. On the combined sheet, align each note with its
+fret number vertically.
+
+On sheets 7–8, the chord grids run from string 6 on the left to string 1 on the
+right. Write the chord name on the line above the grid and its starting fret
+on the short line beside the first row. Mark open and muted strings between
+the name line and the grid.
+
+On sheet 9, write the tuning next to the string numbers. Use the long line
+above each diagram for its name and the short line on the right for its
+starting fret. There is room for fret numbers just above the grid.
+
+In the combined PDF, expand the **Appendix: Music practice worksheets**
+bookmark, open the desired template, and print the current page. To print a
+range, use the book's page numbers shown in the viewer. Select A4 at 100% /
+actual size and match the selected page orientation. For a grayscale print
+check, use pencil to try writing notation symbols, two-digit fret numbers,
+and diagram annotations. Check that the grid lines are visible and the
+margins leave room to write.
 
 ### Cleaning build files
 

@@ -180,6 +180,17 @@ guitar's silhouette from the electric guitar's.
 
 - [Shared TeX source](theory/pitch/note-frequencies.tex)
 
+<a name="ref-practice-worksheets"></a>
+
+### Music practice worksheets
+
+Nine A4 sheets for handwriting. Blank music staff, guitar tablature, aligned
+staff and tablature, and chord grids each come in landscape and portrait.
+The appendix also includes a landscape sheet of blank fretboard diagrams.
+
+- [Shared TeX source](practice/worksheets/worksheets.tex)
+- [Build and print individual sheets](BUILD.md#music-practice-worksheets)
+
 TeX sources are grouped by instrument or area of music theory and topic.
 PDFs are generated during the build.
 

@@ -35,6 +35,8 @@ $fretboard_source = 'guitar/fretboard/6-string-fretboard.tex';
         'Guitar triad inversions', 'Обращения трезвучий на гитаре'],
     ['guitar/improvisation/scales-and-chord-tones.tex', 'scales-and-chord-tones',
         'Scales and chord tones', 'Гаммы и звуки аккордов'],
+    ['practice/worksheets/worksheets.tex', 'practice-worksheets',
+        'Appendix: Music practice worksheets', 'Приложение: Листы для занятий музыкой'],
 );
 @default_files = map { $_->[0] } @documents;
 
