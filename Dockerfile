@@ -5,9 +5,11 @@ FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af6
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
+        cmark-gfm \
         fonts-dejavu-extra \
         just \
         latexmk \
+        libhtml-parser-perl \
         libyaml-pp-perl \
         texlive-lang-cyrillic \
         texlive-lang-english \
