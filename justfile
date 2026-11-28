@@ -60,6 +60,10 @@ build-triads $language="":
 build-guitar-improvisation $language="":
     latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(scales-and-chord-tones), language => $ENV{language});'
 
+# Build the printable music practice worksheets.
+build-worksheets $language="":
+    latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(practice-worksheets), language => $ENV{language});'
+
 # Build every registered document in both languages and all four fretboard PDFs.
 build-all $fingers="":
     latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(all), show_finger_numbers => $ENV{fingers});'

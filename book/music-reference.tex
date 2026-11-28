@@ -12,6 +12,7 @@
 \hypersetup{
   pdfauthor={Sergey Zhunkov},
   pdftitle={Music reference},
+  pdfsubject={CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)},
   pdflang={en}
 }
 \ifdefstring{\ChartLanguage}{ru}{%
@@ -32,7 +33,7 @@
 ]
 
 \newcommand{\BookContentsLine}[2]{%
-  \makebox[\linewidth]{\rule[-9bp]{0pt}{30bp}#1\hfill#2}%
+  \makebox[\linewidth]{\rule[-8bp]{0pt}{28bp}#1\hfill#2}%
 }
 \newcommand{\BookContentsEntry}[2]{%
   \noindent\hyperlink{book-#1.1}{%
@@ -92,13 +93,34 @@
 \ExplSyntaxOff
 \makeatother
 
+\newcommand{\BookIncludeWorksheets}[1]{%
+  \begingroup
+  \def\BookWorksheetsPath{#1}%
+  \input{../practice/worksheets/worksheets.tex}%
+  \PracticeWorksheetPages\BookWorksheetPage
+  \endgroup
+}
+\newcommand{\BookWorksheetPage}[5]{%
+  \ifdefstring{\ChartLanguage}{ru}{%
+    \bookmark[dest=book-practice-worksheets.#1,level=1]{#3}%
+  }{%
+    \bookmark[dest=book-practice-worksheets.#1,level=1]{#2}%
+  }%
+  % fitpaper takes its size from the first selected page of each inclusion.
+  \includepdf[pages={#1},fitpaper,link,linkname=book-practice-worksheets,
+    pagecommand*={\ifnum#1=1\relax\label{book-page-practice-worksheets}\fi}]{\BookWorksheetsPath}%
+}
 \newcommand{\BookIncludeDocument}[3]{%
   \directlua{require("newpax").writenewpax("\luaescapestring{../#1}")}%
   \bookmark[dest=book-#2.1,level=0]{#3}%
   \newpaxsetup{destsuffix=#2}%
-  % Record the page number on the first imported page for the next LaTeX pass.
-  \includepdf[pages=-,fitpaper,link,linkname=book-#2,
-    pagecommand*={\label{book-page-#2}}]{../#1.pdf}%
+  \ifstrequal{#2}{practice-worksheets}{%
+    \BookIncludeWorksheets{../#1.pdf}%
+  }{%
+    % Record the page number on the first imported page for the next LaTeX pass.
+    \includepdf[pages=-,fitpaper,link,linkname=book-#2,
+      pagecommand*={\label{book-page-#2}}]{../#1.pdf}%
+  }%
 }
 
 \begin{document}

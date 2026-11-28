@@ -54,3 +54,5 @@ documents: {}
   #   language: en
   # guitar/triads/triad-inversions.tex:
   #   language: en
+  # practice/worksheets/worksheets.tex:
+  #   language: en

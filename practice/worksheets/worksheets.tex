@@ -1,0 +1,179 @@
+% Copyright (c) 2026 Sergey Zhunkov.
+% SPDX-License-Identifier: CC-BY-4.0
+
+% Keep the standalone page numbers and both PDFs' bookmarks in sheet order.
+\newcommand{\PracticeWorksheetPages}[1]{%
+  #1{1}{Music staff (landscape)}{Нотный стан (альбомный)}{landscape}{\DrawStaffSheet{9}{504}}%
+  #1{2}{Music staff (portrait)}{Нотный стан (книжный)}{portrait}{\DrawStaffSheet{14}{751}}%
+  #1{3}{Guitar tablature (landscape)}{Гитарная табулатура (альбомная)}{landscape}{\DrawTabSheet{8}{513}}%
+  #1{4}{Guitar tablature (portrait)}{Гитарная табулатура (книжная)}{portrait}{\DrawTabSheet{12}{760}}%
+  #1{5}{Staff and tablature (landscape)}{Нотный стан и табулатура (альбомный лист)}{landscape}{\DrawStaffTabSheet{5}{507}{93}}%
+  #1{6}{Staff and tablature (portrait)}{Нотный стан и табулатура (книжный лист)}{portrait}{\DrawStaffTabSheet{7}{754}{103}}%
+  #1{7}{Chord grids (landscape)}{Аккордовые сетки (альбомный лист)}{landscape}{\DrawChordSheet{5}{2}{430}{212}}%
+  #1{8}{Chord grids (portrait)}{Аккордовые сетки (книжный лист)}{portrait}{\DrawChordSheet{3}{4}{704}{171}}%
+  #1{9}{Fretboard diagrams}{Схемы грифа}{landscape}{\DrawFretboardSheet}%
+}
+% The book imports only the shared page list, then inserts the standalone PDF.
+\ifdefined\BookIncludeWorksheets
+  \expandafter\endinput
+\fi
+
+\documentclass[a4paper,landscape]{article}
+\usepackage[margin=0pt]{geometry}
+\usepackage{fontspec,babel,etoolbox,tikz,hyperref,bookmark}
+\usetikzlibrary{babel}
+
+\providecommand{\ChartLanguage}{en}
+\newif\ifChartRussian
+\ifdefstring{\ChartLanguage}{ru}{%
+  \ChartRussiantrue
+  \babelprovide[import,main]{russian}
+  \babelprovide[import]{english}
+}{%
+  \ifdefstring{\ChartLanguage}{en}{%
+    \babelprovide[import,main]{english}
+    \babelprovide[import]{russian}
+  }{%
+    \PackageError{worksheets}{Unsupported ChartLanguage '\ChartLanguage'}%
+      {Set ChartLanguage to en or ru.}%
+  }%
+}
+\newcommand{\Localize}[2]{\ifChartRussian#1\else#2\fi}
+
+\setmainfont{DejaVuSansCondensed.ttf}[BoldFont=DejaVuSansCondensed-Bold.ttf]
+\pagestyle{empty}
+\definecolor{ChartInk}{RGB}{23,43,50}
+\providecommand{\ChartAccentHex}{195755}
+\definecolor{ChartAccent}{HTML}{\ChartAccentHex}
+\colorlet{ChartHeading}{ChartAccent!33!ChartInk}
+\colorlet{WritingRule}{black!48}
+
+\newcommand{\WorksheetTitle}{\Localize{Листы для занятий музыкой}{Music practice worksheets}}
+\hypersetup{pdfauthor={Sergey Zhunkov},pdftitle={\WorksheetTitle},
+  pdfsubject={CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)}}
+\ifChartRussian
+  \hypersetup{pdflang={ru-RU}}
+\else
+  \hypersetup{pdflang={en}}
+\fi
+
+% PDF points from the lower left, with about 12 mm of print margin.
+\newcommand{\ChartLeft}{34}
+\newcommand{\ChartRight}{808}
+\newcommand{\NotationLeft}{58}
+\newcommand{\TitleLineY}{532}
+\tikzset{music line/.style={draw=black!68,line width=.55bp},
+  writing line/.style={draw=WritingRule,line width=.5bp}}
+\newcommand{\ChartText}[5]{%
+  \node[anchor=base west,inner sep=0pt,outer sep=0pt,text=#4,
+    font=\fontsize{#3bp}{#3bp}\selectfont] at ({#1},{#2}) {#5};%
+}
+\newcommand{\WritingLine}[3]{\draw[writing line] ({#1},{#3}) -- ({#2},{#3});}
+
+\newcommand{\ManuscriptWritingLines}{%
+  % Unlabelled writing lines for the title and page number.
+  \pgfmathsetmacro{\titleCenter}{(\ChartLeft+\ChartRight)/2}%
+  \draw[writing line,draw=black!30]
+    ({\titleCenter-216},\TitleLineY) -- ({\titleCenter+216},\TitleLineY)
+    ({\ChartRight-54},35) -- (\ChartRight,35);%
+}
+
+\newcommand{\WorksheetPage}[5]{%
+  \begingroup
+  \ifstrequal{#4}{portrait}{%
+    \setlength{\paperwidth}{210mm}%
+    \setlength{\paperheight}{297mm}%
+    \setlength{\pagewidth}{\paperwidth}%
+    \setlength{\pageheight}{\paperheight}%
+    \renewcommand{\ChartRight}{561}%
+    \renewcommand{\TitleLineY}{779}%
+  }{}%
+  \pdfbookmark[0]{\Localize{#3}{#2}}{worksheet-#1}%
+  \AddToHookNext{shipout/background}{%
+    \put(0,-\paperheight){\begin{tikzpicture}[overlay,x=1bp,y=1bp]
+      \ifnum#1<7\relax\ManuscriptWritingLines\fi
+      #5%
+    \end{tikzpicture}}%
+  }%
+  \null\newpage
+  \endgroup
+}
+
+\newcommand{\StaffLines}[2]{%
+  \foreach \line in {0,...,4} {%
+    \draw[music line] (#1,{#2-6*\line}) -- (\ChartRight,{#2-6*\line});%
+  }%
+}
+\newcommand{\TabLines}[1]{%
+  \foreach \line in {0,...,5} {%
+    \draw[music line] (\NotationLeft,{#1-7.5*\line}) -- (\ChartRight,{#1-7.5*\line});%
+  }%
+  \node[align=center,inner sep=0pt,text=ChartInk,
+    font=\bfseries\fontsize{9bp}{11bp}\selectfont] at (43,{#1-18.75}) {T\\A\\B};%
+}
+% The system count and first line vary with the page orientation.
+\newcommand{\DrawStaffSheet}[2]{%
+  \foreach \row in {1,...,#1} {\StaffLines{\ChartLeft}{#2-52*(\row-1)}}%
+}
+\newcommand{\DrawTabSheet}[2]{%
+  \foreach \row in {1,...,#1} {\TabLines{#2-60*(\row-1)}}%
+}
+\newcommand{\DrawStaffTabSheet}[3]{%
+  \foreach \row in {1,...,#1} {%
+    \pgfmathsetmacro{\staffTop}{#2-#3*(\row-1)}%
+    \StaffLines{\NotationLeft}{\staffTop}%
+    \TabLines{\staffTop-40}%
+    \draw[music line] (\NotationLeft,\staffTop) -- (\NotationLeft,{\staffTop-77.5});%
+  }%
+}
+
+\newcommand{\ChordGrid}[2]{%
+  % Chord name above the open-string marks and starting fret beside the first row.
+  \WritingLine{#1+15}{#1+129}{#2+28}%
+  \WritingLine{#1}{#1+20}{#2-15}%
+  \foreach \stringIndex in {0,...,5} {%
+    \draw[music line] ({#1+27+18*\stringIndex},#2)
+      -- ({#1+27+18*\stringIndex},{#2-105});%
+  }%
+  \foreach \fretBoundary in {0,...,5} {%
+    \draw[music line] ({#1+27},{#2-21*\fretBoundary})
+      -- ({#1+117},{#2-21*\fretBoundary});%
+  }%
+}
+% Column count, row count, first grid top, and distance between rows.
+\newcommand{\DrawChordSheet}[4]{%
+  \ChartText{\ChartLeft}{\TitleLineY-18}{10.5}{ChartInk}{\bfseries\Localize{Строй (6→1)}{Tuning (6→1)}}%
+  \WritingLine{112}{360}{\TitleLineY-18}%
+  \pgfmathsetmacro{\columnPitch}{(\ChartRight-\ChartLeft-144)/(#1-1)}%
+  \foreach \row in {1,...,#2} {%
+    \pgfmathsetmacro{\gridTop}{#3-#4*(\row-1)}%
+    \foreach \column in {1,...,#1} {%
+      \pgfmathsetmacro{\gridLeft}{\ChartLeft+\columnPitch*(\column-1)}%
+      \ChordGrid{\gridLeft}{\gridTop}%
+    }%
+  }%
+}
+
+\newcommand{\FretboardLeft}{105}
+\newcommand{\FretboardGrid}[1]{%
+  % The title and starting fret sit above the grid, with tuning by each string.
+  \WritingLine{\ChartLeft}{574}{#1+33}%
+  \WritingLine{\ChartRight-54}{\ChartRight}{#1+33}%
+  \foreach \stringNumber in {1,...,6} {%
+    \pgfmathsetmacro{\stringY}{#1-12*(\stringNumber-1)}%
+    \ChartText{\ChartLeft}{\stringY-3}{9}{ChartHeading}{\stringNumber}%
+    \WritingLine{55}{94}{\stringY-4}%
+    \draw[music line] (\FretboardLeft,\stringY) -- (\ChartRight,\stringY);%
+  }%
+  \foreach \fretBoundary in {0,...,12} {%
+    \pgfmathsetmacro{\fretX}{\FretboardLeft+(\ChartRight-\FretboardLeft)*\fretBoundary/12}%
+    \draw[music line] (\fretX,#1) -- (\fretX,{#1-60});%
+  }%
+}
+\newcommand{\DrawFretboardSheet}{%
+  \foreach \top in {461,316,171} {\FretboardGrid{\top}}%
+}
+
+\begin{document}
+\PracticeWorksheetPages\WorksheetPage
+\end{document}
