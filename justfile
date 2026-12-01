@@ -52,6 +52,10 @@ build-guitar-scales $language="":
 build-guitar-pentatonics $language="":
     latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(guitar-pentatonic-maps), language => $ENV{language});'
 
+# Build all four guitar scale types for the selected relative key pair.
+build-guitar-maps $language="" $key="C":
+    latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(guitar-maps), language => $ENV{language}, scale_key => $ENV{key});'
+
 # Build the guitar triad inversion charts.
 build-triads $language="":
     latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(triad-inversions), language => $ENV{language});'
@@ -87,6 +91,10 @@ check-readme-anchors:
 # Check the chord tones and inversions in the guitar triad charts.
 check-triad-inversions:
     texlua scripts/check-triad-inversions.lua
+
+# Check pitch, degree, spelling, and CAGED coverage for every guitar scale map.
+check-guitar-maps:
+    texlua scripts/check-guitar-maps.lua
 
 # Remove auxiliary files for registered documents.
 clean:

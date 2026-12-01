@@ -21,6 +21,10 @@ my %build_options = (
     accent_color        => { default => '195755' },
 );
 
+# Standard major-key spellings accepted by guitar/scales/caged-map-data.lua.
+my @guitar_map_keys = qw(C C-sharp D-flat D E-flat E F F-sharp G-flat G A-flat A B-flat B C-flat);
+my %guitar_map_documents = map { $_ => 1 } qw(guitar-scale-maps guitar-pentatonic-maps);
+
 sub supported_build_options {
     my ($document) = @_;
     return ('language', @{$document}[4 .. $#$document]);
@@ -34,7 +38,7 @@ sub validate_build_value {
         return uc $1;
     }
 
-    my @allowed = @{$build_options{$name}{values}};
+    my @allowed = $name eq 'scale_key' ? @guitar_map_keys : @{$build_options{$name}{values}};
     if (!defined($value) || ref($value) || !grep { $value eq $_ } @allowed) {
         die "$location: expected " . join(' or ', @allowed) . "\n";
     }
@@ -134,6 +138,11 @@ sub resolve_pdf {
     $suffix .= '-octaves' if ($values{fretboard_labels} // 'notes') eq 'octaves';
     my $pretex = join '', map { sprintf '\def\%s{%s}', $build_options{$_}{macro}, $values{$_} }
         @supported;
+    my $scale_key = $overrides->{scale_key} // 'C';
+    if ($guitar_map_documents{$document->[1]} && $scale_key ne 'C') {
+        $suffix .= "-$scale_key";
+        $pretex .= sprintf '\def\ScaleMajorKey{%s}', $scale_key;
+    }
     return {
         document => $document,
         stem => $source =~ s/\.tex\z/.$suffix/r,
@@ -238,13 +247,14 @@ sub build_pdf_target {
             } @fretboards;
         }
     } else {
-        if ($target eq 'book') {
-            $book_language = $cli{language} // $config->{defaults}{language}
-                // $build_options{language}{values}[0];
-            $cli{language} = $book_language;
+        if ($target eq 'book' || $target eq 'guitar-maps') {
+            $cli{language} //= $config->{defaults}{language} // $build_options{language}{values}[0];
         }
-        my @selected = grep { $target eq 'documents' || $target eq 'book' || $_->[1] eq $target }
-            @documents;
+        $book_language = $cli{language} if $target eq 'book';
+        my @selected = grep {
+            $target eq 'documents' || $target eq 'book' || $_->[1] eq $target
+                || ($target eq 'guitar-maps' && $guitar_map_documents{$_->[1]})
+        } @documents;
         die "Unknown build target '$target'\n" unless @selected;
         @plan = map { resolve_pdf($_, $config, \%cli) } @selected;
     }

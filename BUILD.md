@@ -325,6 +325,7 @@ just build-all
 | `just build-scale-construction en` | Build only the English scale and pentatonic construction reference |
 | `just build-guitar-scales en` | Build only the English guitar scale maps |
 | `just build-guitar-pentatonics en` | Build only the English guitar pentatonic maps |
+| `just build-guitar-maps en D-flat` | Build all four guitar maps for D♭ major and B♭ minor in English |
 | `just build-guitar-improvisation en` | Build only the English guitar improvisation guide |
 | `just build-triads en` | Build only the English guitar triad inversion charts |
 | `just build-worksheets en` | Build only the English music practice worksheets |
@@ -672,6 +673,39 @@ The files are `major-minor-pentatonic.en.pdf` and `major-minor-pentatonic.ru.pdf
 `just build-all` builds both. At 100% / actual size, check the degree
 symbols, square tonic markers, shared notes, and transposition examples in
 color and grayscale, and verify the overview links.
+
+### Guitar maps for a selected key pair
+
+Pass the language followed by the major tonic. The recipe selects the
+relative minor and builds all four maps as two three-page PDFs, one for the
+seven-note scales and one for the pentatonics.
+
+```sh
+just build-guitar-maps en D-flat
+just build-guitar-maps ru F-sharp
+```
+
+With no arguments, the recipe uses the configured default language (English
+on a clean checkout) and the C major / A minor pair. Use one of the following tonic names.
+
+```text
+C C-sharp D-flat D E-flat E F F-sharp G-flat G A-flat A B-flat B C-flat
+```
+
+The enharmonic pairs C♯ / D♭, F♯ / G♭ and B / C♭ share fret positions and
+use the note spelling of the selected key. Each position card shows a full
+closed window within frets 1–24. When a transposed window would extend past
+fret 24, the whole card moves down an octave. The overview shows the visible
+part of each octave copy at the edges.
+
+The D-flat example writes `major-natural-minor.en-D-flat.pdf` and
+`major-minor-pentatonic.en-D-flat.pdf` in `guitar/scales/`. The C pair uses
+the standard filenames. `just build-all` and both `just build-book` variants
+use the C major / A minor teaching examples.
+
+Run `just check-guitar-maps` to validate all four scale types, tuning,
+degrees, spellings, and CAGED positions for all 12 pairs and their supported
+enharmonic variants. CI runs this check.
 
 ### Guitar triad inversions
 

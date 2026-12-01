@@ -2,7 +2,7 @@
 % SPDX-License-Identifier: CC-BY-4.0
 % https://creativecommons.org/licenses/by/4.0/
 %
-% Shared by the seven-note and pentatonic CAGED maps.
+% Shared by the CAGED maps and the guitar improvisation guide.
 \usepackage[margin=0pt]{geometry}
 \usepackage{fontspec}
 \usepackage{babel}
@@ -46,75 +46,102 @@
 
 \newcommand{\Localize}[2]{\ifChartRussian#1\else#2\fi}
 
+\providecommand{\ScaleMajorKey}{C}
+\IfFileExists{caged-map-data.lua}{%
+  \newcommand{\CagedMapFile}{caged-map-data.lua}%
+}{%
+  \IfFileExists{../scales/caged-map-data.lua}{%
+    \newcommand{\CagedMapFile}{../scales/caged-map-data.lua}%
+  }{%
+    \newcommand{\CagedMapFile}{guitar/scales/caged-map-data.lua}%
+  }%
+}
+\directlua{CagedMap = dofile("\luaescapestring{\CagedMapFile}")}
+
 \begin{luacode*}
-CagedMap = {}
--- Sounding MIDI pitches, high to low (strings 1-6), as on the fretboard map.
-CagedMap.open_strings = {
-  {64, "E4"}, {59, "B3"}, {55, "G3"}, {50, "D3"}, {45, "A2"}, {40, "E2"},
+local suffix = token.get_macro("ChartScaleSuffix")
+if not suffix then
+  return
+end
+local pair = CagedMap.pair(token.get_macro("ScaleMajorKey"))
+local example = CagedMap.pair(pair.example_key)
+local scales = {
+  major = pair["major" .. suffix],
+  minor = pair["minor" .. suffix],
+  ["example-major"] = example["major" .. suffix],
+  ["example-minor"] = example["minor" .. suffix],
 }
 
--- CAGED letters come from transposing the corresponding open major chord
--- forms to C. Each window includes all scale notes on its inclusive frets.
--- A and E include the fret below their chord form. D spans five frets to
--- include the fret below its form and the 2nd-string tonic at fret 13.
--- The C form is shown at the octave so its full window has frets above 0.
--- A natural minor uses the same windows and labels degrees from A instead.
-local e_position = {"E", 7, 10}
-CagedMap.positions = {{"A", 2, 5}, {"G", 5, 8}, e_position, {"D", 9, 13}, {"C", 12, 15}}
-local positions = CagedMap.positions
-local overview_frets = 24
-local example_shift = 2
-
-function CagedMap.by_pitch(tonic, intervals, values)
-  local by_pitch = {}
-  for index, interval in ipairs(intervals) do
-    by_pitch[(tonic + interval) % 12] = values[index]
+token.set_macro("MapMajorTonic", pair.major.notes[1].name, "global")
+token.set_macro("MapMinorTonic", pair.minor.notes[1].name, "global")
+token.set_macro("ExampleMajorTonic", example.major.notes[1].name, "global")
+token.set_macro("ExampleMinorTonic", example.minor.notes[1].name, "global")
+local example_first, example_last
+for _, position in ipairs(pair.positions) do
+  if position.name == "E" then
+    token.set_macro("EStartFret", tostring(position.first), "global")
+    example_first = position.first + CagedMap.example_shift
+    example_last = position.last + CagedMap.example_shift
+  elseif position.name == "G" then
+    token.set_macro("GEndFret", tostring(position.last), "global")
   end
-  return by_pitch
 end
 
-function CagedMap.print_grid_notes(degrees_by_pitch, first_fret, last_fret)
-  for string_number, string_data in ipairs(CagedMap.open_strings) do
-    local open_pitch, open_note = table.unpack(string_data)
-    tex.sprint(string.format([[\StringLabel{%d}{%s}]], string_number, open_note))
+function PrintDiatonicNote(key, index)
+  tex.sprint(pair[key].notes[index].name)
+end
+
+function PrintPentatonicNotes()
+  local names = {}
+  for index, note in ipairs(pair.major_pentatonic.notes) do
+    names[index] = note.name
+  end
+  tex.sprint(table.concat(names, "–"))
+end
+
+function PrintScaleKey(key)
+  for index, note in ipairs(scales[key].notes) do
+    tex.sprint(string.format([[\ScaleKeyCell{%d}{%s}{%s}]], index, note.degree, note.name))
+  end
+end
+
+function PrintGridNotes(key, first_fret, last_fret)
+  local scale = scales[key]
+  for string_number, open_string in ipairs(CagedMap.open_strings) do
+    tex.sprint(string.format([[\StringLabel{%d}{%s}]], string_number, open_string[2]))
     for fret = first_fret, last_fret do
-      local degree = degrees_by_pitch[(open_pitch + fret) % 12]
-      if degree then
-        tex.sprint(string.format([[\FretDegree{%d}{%d}{%s}]],
-          string_number, fret, degree))
+      local note = CagedMap.note_at(scale, string_number, fret)
+      if note then
+        tex.sprint(string.format([[\FretDegree{%d}{%d}{%s}]], string_number, fret, note.degree))
       end
     end
   end
 end
 
-function PrintPositions(key, example)
-  for index, position in ipairs(positions) do
-    local name, first, last = table.unpack(position)
-    tex.sprint(string.format([[\PositionCard{%d}{%s}{%d}{%d}{%s}]],
-      index, name, first, last, key))
+function PrintPositions(key, example_key)
+  for index, position in ipairs(pair.positions) do
+    local name, first, last = position.name, position.first, position.last
+    tex.sprint(string.format([[\PositionCard{%d}{%s}{%d}{%d}{%s}]], index, name, first, last, key))
   end
-  local name, first, last = table.unpack(e_position)
-  tex.sprint(string.format([[\ExampleCard{%s}{%d}{%d}{%s}]],
-    name, first + example_shift, last + example_shift, example))
+  tex.sprint(string.format([[\ExampleCard{E}{%d}{%d}{%s}]], example_first, example_last, example_key))
 end
 
 function PrintCoverage()
-  -- Include the tail of the previous cycle and the start of the next.
-  -- Consecutive windows alternate between two lanes so their overlap is visible.
-  for octave = -1, 1 do
-    for index, position in ipairs(positions) do
-      local name, first, last = table.unpack(position)
-      first = math.max(1, first + 12 * octave)
-      last = math.min(overview_frets, last + 12 * octave)
-      if first <= last then
-        local lane = (octave * #positions + index) % 2
-        tex.sprint(string.format([[\CoverageBand{%s}{%d}{%d}{%d}]],
-          name, first, last, lane))
-      end
-    end
+  for _, band in ipairs(CagedMap.coverage(pair.positions)) do
+    tex.sprint(string.format([[\CoverageBand{%s}{%d}{%d}{%d}]],
+      band.name, band.first, band.last, band.lane))
+  end
+end
+
+function PrintConnections(key)
+  for index, transition in ipairs(CagedMap.transitions(pair.positions, scales[key])) do
+    tex.sprint(string.format([[\SharedNote{%d}{%s}{%s}{%d}{%s}]],
+      index, transition.from, transition.to, transition.fret, transition.note.name))
   end
 end
 \end{luacode*}
+
+\newcommand{\DiatonicNote}[2]{\directlua{PrintDiatonicNote("#1", #2)}}
 
 % Coordinates and font sizes are in PDF points, measured from the bottom left.
 \newcommand{\ChartText}[6][base west]{%
@@ -206,13 +233,25 @@ end
   \end{scope}%
 }
 
+\newsavebox{\CardTitleBox}
+\newsavebox{\CardFretsBox}
 \newcommand{\DrawCard}[6]{%
   \begin{scope}[shift={(#1,#2)}]
     \fill[ChartHeader] (0,-24) rectangle (248,0);
     \draw[ChartRule,line width=.60bp] (0,0) rectangle (248,-161);
-    \ChartText{12}{-16}{12}{ChartHeading}{\bfseries #3}%
-    \ChartText[base east]{236}{-16}{10.5}{ChartInk}%
-      {\Localize{Лады}{Frets} #4–#5}%
+    \def\CardFretsLabel{\Localize{Лады}{Frets} #4–#5}%
+    \sbox{\CardFretsBox}{\normalfont\fontsize{10.5bp}{10.5bp}\selectfont\CardFretsLabel}%
+    % Leave an 8 bp gap between the card title and the fret range.
+    \edef\CardTitleWidth{\the\dimexpr236bp-12bp-8bp-\wd\CardFretsBox\relax}%
+    \ChartText{12}{-16}{12}{ChartHeading}{%
+      \sbox{\CardTitleBox}{\bfseries #3}%
+      \ifdim\wd\CardTitleBox>\CardTitleWidth\relax
+        \resizebox{\CardTitleWidth}{!}{\usebox{\CardTitleBox}}%
+      \else
+        \usebox{\CardTitleBox}%
+      \fi
+    }%
+    \ChartText[base east]{236}{-16}{10.5}{ChartInk}{\CardFretsLabel}%
     \DrawGrid{51}{-32}{185}{#4}{#5}{#6}%
   \end{scope}%
 }
