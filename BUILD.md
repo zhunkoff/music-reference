@@ -431,8 +431,7 @@ The `build/` directory contains the books and their intermediate files.
 
 ### Release PDFs
 
-Set the book download links in both READMEs to the release tag. Build the
-release PDFs from a fresh checkout of the release commit.
+Build the release PDFs from a fresh checkout of the release commit.
 
 ```sh
 just build-release
@@ -452,11 +451,10 @@ Check the book bookmarks and links and the standalone page sizes. The chord
 chart and fretboard map use landscape A4. Match the orientation in the worksheet
 page table when printing individual templates at 100% / actual size.
 
-Manually attach all eight PDFs to the GitHub Release for the tag. The standalone
-links in both READMEs use the latest release, so include all six standalone
-assets before publishing a release as latest. After publishing, open each
-standalone download link and verify that it returns the correct language and
-document. Keep generated PDFs out of Git tracking.
+All PDF download links in both READMEs use the latest release. Attach all eight
+PDFs to the GitHub Release for the tag and mark it as latest. After publishing,
+open each download link and verify that it returns the correct document and
+language. Keep generated PDFs out of Git tracking.
 
 ### Individual PDFs
 
