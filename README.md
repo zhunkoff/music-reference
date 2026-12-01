@@ -45,6 +45,17 @@ adjacent strings, with chord degrees, fret numbers, and a transposition guide.
 
 - [Shared TeX source](guitar/triads/triad-inversions.tex)
 
+<a name="ref-guitar-voice-leading"></a>
+
+### Guitar voice leading
+
+A one-page landscape A4 reference for playing C–F–G–C on three adjacent
+strings. Fret diagrams and sounding pitches show the three voices, their
+common tones, and their movement in semitones. A short exercise isolates the
+upper voice before playing the complete progression.
+
+- [Shared TeX source](guitar/triads/voice-leading.tex)
+
 <a name="ref-intervals"></a>
 
 ### Musical intervals

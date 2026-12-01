@@ -1,0 +1,227 @@
+% Copyright (c) 2026 Sergey Zhunkov.
+% SPDX-License-Identifier: CC-BY-4.0
+% https://creativecommons.org/licenses/by/4.0/
+%
+% Set \ChartLanguage to en (default) or ru before loading this source.
+\documentclass[a4paper,landscape]{article}
+\usepackage[margin=0pt]{geometry}
+\usepackage{fontspec,babel,etoolbox,tikz,luacode,hyperref}
+\usetikzlibrary{arrows.meta,babel}
+
+\providecommand{\ChartLanguage}{en}
+\newif\ifChartRussian
+\ifdefstring{\ChartLanguage}{ru}{%
+  \ChartRussiantrue
+  \babelprovide[import,main]{russian}
+  \babelprovide[import]{english}
+}{%
+  \ifdefstring{\ChartLanguage}{en}{%
+    \babelprovide[import,main]{english}
+    \babelprovide[import]{russian}
+  }{%
+    \PackageError{voice-leading}{Unsupported ChartLanguage '\ChartLanguage'}
+      {Set ChartLanguage to en or ru.}%
+  }%
+}
+
+\setmainfont{DejaVuSansCondensed.ttf}[
+  BoldFont=DejaVuSansCondensed-Bold.ttf,
+  Ligatures=NoCommon,
+  RawFeature={-kern,-clig}
+]
+\pagestyle{empty}
+
+\definecolor{ChartInk}{RGB}{23,43,50}
+\definecolor{ChartMuted}{RGB}{70,91,99}
+\providecommand{\ChartAccentHex}{195755}
+\definecolor{ChartAccent}{HTML}{\ChartAccentHex}
+\definecolor{ChartRule}{RGB}{197,208,209}
+\definecolor{ChartHeader}{RGB}{231,239,239}
+\definecolor{ChartStripe}{RGB}{244,247,247}
+
+\newcommand{\Localize}[2]{\ifChartRussian#1\else#2\fi}
+\newcommand{\ChartTitle}{\Localize{Голосоведение на гитаре}{Guitar voice leading}}
+\newcommand{\ReadmeReference}[1]{%
+  https://github.com/zhunkoff/music-reference/blob/main/\Localize{README.ru.md}{README.md}\#ref-#1%
+}
+\hypersetup{
+  pdftitle={\ChartTitle},
+  pdfauthor={Sergey Zhunkov},
+  colorlinks=true,
+  urlcolor=ChartAccent
+}
+\ifChartRussian
+  \hypersetup{pdflang={ru-RU}}
+\else
+  \hypersetup{pdflang={en}}
+\fi
+
+\begin{luacode*}
+-- Sounding MIDI pitches and frets are ordered from string 1 down.
+local openPitches = {64, 59, 55}
+local c = {root = 0, frets = {3, 5, 5}}
+local progression = {
+  c,
+  {root = 5, frets = {5, 6, 5}},
+  {root = 7, frets = {3, 3, 4}},
+  c,
+}
+local pitchNames = {"C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"}
+local inversions = {[0] = 0, [4] = 1, [7] = 2}
+
+function PrintProgression()
+  local previous
+  local upperFrets = {}
+  for column, chord in ipairs(progression) do
+    local pitches = {}
+    for stringNumber, fret in ipairs(chord.frets) do
+      pitches[stringNumber] = openPitches[stringNumber] + fret
+    end
+    local bass = math.min(table.unpack(pitches)) % 12
+    local symbol = pitchNames[chord.root + 1]
+    if bass ~= chord.root then
+      symbol = symbol .. "/" .. pitchNames[bass + 1]
+    end
+    tex.sprint(string.format([[\DrawChord{%d}{%s}{%d}]],
+      column, symbol, inversions[(bass - chord.root) % 12]))
+    for stringNumber, pitch in ipairs(pitches) do
+      local letter = pitchNames[pitch % 12 + 1]
+      local octave = pitch // 12 - 1
+      tex.sprint(string.format([[\DrawFretNote{%d}{%d}{%d}{%s}\DrawVoiceNote{%d}{%d}{%s%d}]],
+        column, stringNumber, chord.frets[stringNumber], letter, column, stringNumber, letter, octave))
+      if previous then
+        local motion = pitch - previous[stringNumber]
+        local label = motion == 0 and "0" or string.format("%+d", motion):gsub("-", "−")
+        tex.sprint(string.format([[\DrawMotion{%d}{%d}{%d}{%s}]],
+          column - 1, stringNumber, motion, label))
+      end
+    end
+    previous = pitches
+    upperFrets[column] = tostring(chord.frets[1])
+  end
+  tex.sprint([[\DrawExercise{]] .. table.concat(upperFrets, " · ") .. [[}]])
+end
+\end{luacode*}
+
+% Coordinates and font sizes are in PDF points from the bottom left.
+\newcommand{\ChartText}[6][base west]{%
+  \node[anchor=#1,inner sep=0pt,outer sep=0pt,text=#5,
+    font=\fontsize{#4bp}{#4bp}\selectfont] at ({#2},{#3}) {#6};%
+}
+\newcommand{\ChartLeft}{34}
+\newcommand{\ChartRight}{808}
+\newcommand{\ChordX}[1]{205+180*(#1-1)}
+\newcommand{\StringY}[1]{-14*(#1-1)}
+\newcommand{\VoiceY}[1]{247-34*(#1-1)}
+\newcommand{\FretWidth}{24}
+
+\newcommand{\InversionLabel}[1]{%
+  \ifcase#1\Localize{Основное положение}{Root position}%
+  \or\Localize{Первое обращение}{First inversion}%
+  \or\Localize{Второе обращение}{Second inversion}%
+  \fi
+}
+\newcommand{\DrawChord}[3]{%
+  \ChartText[base]{\ChordX{#1}}{447}{21}{ChartInk}{\bfseries #2}%
+  \ChartText[base]{\ChordX{#1}}{427}{10.5}{ChartMuted}{\InversionLabel{#3}}%
+  \begin{scope}[shift={({\ChordX{#1}-2*\FretWidth},384)}]
+    \foreach \fret in {3,...,6} {%
+      \ChartText[base]{\FretWidth*(\fret-2.5)}{16}{10.5}{ChartInk}{\fret}%
+    }%
+    \foreach \edge in {0,...,4} {%
+      \draw[ChartRule,line width=.6bp] ({\FretWidth*\edge},0) --
+        ({\FretWidth*\edge},{\StringY{6}});%
+    }%
+    \foreach \stringNumber in {1,...,6} {%
+      \ifnum\stringNumber>3\relax
+        \draw[ChartRule,line width=.55bp] (0,{\StringY{\stringNumber}}) --
+          ({4*\FretWidth},{\StringY{\stringNumber}});%
+        \ChartText[center]{-9}{\StringY{\stringNumber}}{10.5}{ChartInk}{×}%
+      \else
+        \draw[ChartMuted,line width=.65bp] (0,{\StringY{\stringNumber}}) --
+          ({4*\FretWidth},{\StringY{\stringNumber}});%
+      \fi
+      \ChartText[center]{-23}{\StringY{\stringNumber}}{9.5}{ChartMuted}{\stringNumber}%
+    }%
+  \end{scope}%
+}
+\newcommand{\DrawFretNote}[4]{%
+  \pgfmathsetmacro{\NoteX}{\ChordX{#1}+\FretWidth*(#3-4.5)}%
+  \fill[ChartInk] (\NoteX,{384+\StringY{#2}}) circle[radius=6.5bp];%
+  \ChartText[center]{\NoteX}{384+\StringY{#2}}{9}{white}{\bfseries #4}%
+}
+\newcommand{\DrawVoiceNote}[3]{%
+  \ChartText[center]{\ChordX{#1}}{\VoiceY{#2}}{15}{ChartInk}{\bfseries #3}%
+}
+\newcommand{\DrawMotion}[4]{%
+  \ifnum#3=0\relax
+    \draw[ChartInk,line width=.65bp,densely dashed] ({\ChordX{#1}+24},{\VoiceY{#2}})
+      -- ({\ChordX{#1+1}-24},{\VoiceY{#2}});%
+  \else
+    \draw[ChartInk,line width=.65bp,-{Stealth[length=5bp,width=4bp]}]
+      ({\ChordX{#1}+24},{\VoiceY{#2}}) -- ({\ChordX{#1+1}-24},{\VoiceY{#2}});%
+  \fi
+  \node[fill=white,inner xsep=4bp,inner ysep=1bp,text=ChartInk,
+    font=\bfseries\fontsize{10.5bp}{10.5bp}\selectfont]
+    at ({\ChordX{#1} + 90},{\VoiceY{#2}}) {#4};%
+}
+
+\newcommand{\DrawVoiceRows}{%
+  \fill[ChartHeader] (\ChartLeft,230) rectangle (\ChartRight,264);
+  \fill[ChartStripe] (\ChartLeft,162) rectangle (\ChartRight,196);
+  \foreach \edge in {162,196,230,264} {%
+    \draw[ChartRule,line width=.55bp] (\ChartLeft,\edge) -- (\ChartRight,\edge);%
+  }%
+  \ChartText{45}{\VoiceY{1}-4}{11.5}{ChartInk}{\bfseries
+    \Localize{Верхний}{Upper} · 1}%
+  \ChartText{45}{\VoiceY{2}-4}{11.5}{ChartInk}{\Localize{Средний}{Middle} · 2}%
+  \ChartText{45}{\VoiceY{3}-4}{11.5}{ChartInk}{\Localize{Нижний}{Bass} · 3}%
+}
+\newcommand{\DrawExercise}[1]{%
+  \ChartText{\ChartLeft}{129}{14}{ChartAccent}{\bfseries\Localize{Упражнение}{Practice}}%
+  \ChartText{\ChartLeft}{106}{11}{ChartInk}{\bfseries 1.\enspace\normalfont\Localize
+    {Сыграйте только верхний голос на струне 1 (лады #1), по одной ноте на долю.}
+    {Play only the upper voice on string 1 (frets #1), one note per beat.}}%
+  \ChartText{\ChartLeft}{86}{11}{ChartInk}{\bfseries 2.\enspace\normalfont\Localize
+    {Затем на каждую долю извлекайте все три ноты вместе. Прислушайтесь к той же мелодии в аккордах.}
+    {Then pluck all three notes together on each beat. Listen for the same melody within the chords.}}%
+}
+\newcommand{\DrawFooter}{%
+  \draw[ChartRule,line width=.65bp] (\ChartLeft,57) -- (\ChartRight,57);
+  \ChartText{\ChartLeft}{36}{9.5}{ChartMuted}{%
+    \bfseries\textcolor{ChartAccent}{\Localize{См. также}{See also}}\quad\normalfont
+    \href{\ReadmeReference{triad-inversions}}{\Localize{Обращения трезвучий}{Triad inversions}} ·
+    \href{\ReadmeReference{scales-and-chord-tones}}{\Localize{Гаммы и звуки аккордов}{Scales and chord tones}}}%
+  \ChartText[base east]{\ChartRight}{36}{9.5}{ChartMuted}{%
+    © 2026 \href{https://github.com/zhunkoff/music-reference}{Sergey Zhunkov} ·
+    \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}%
+}
+
+\begin{document}
+\AddToHookNext{shipout/background}{%
+  \put(0,-\paperheight){%
+    \begin{tikzpicture}[overlay,x=1bp,y=1bp]
+      \ChartText{\ChartLeft}{548}{28}{ChartInk}{\bfseries\ChartTitle}%
+      \ChartText{\ChartLeft}{521}{16}{ChartAccent}{\bfseries C – F – G – C}%
+      \ChartText[base east]{\ChartRight}{523}{11}{ChartMuted}{%
+        \Localize{Стандартный строй}{Standard tuning} (6→1)\quad E2–A2–D3–G3–B3–E4}%
+      \ChartText{\ChartLeft}{498}{11}{ChartInk}{\Localize
+        {Соедините обращения трезвучий в одной позиции и послушайте мелодию верхнего голоса.}
+        {Connect triad voicings in one fretboard position and listen to the melody of the upper voice.}}%
+      \draw[ChartRule,line width=.65bp] (\ChartLeft,482) -- (\ChartRight,482);
+      \ChartText{\ChartLeft}{293}{10.5}{ChartMuted}{\Localize
+        {Числа над сеткой обозначают лады, × означает, что струна не звучит. Обращение определяет самая низкая нота.}
+        {Numbers above the grid are frets. × marks an unplayed string. The lowest note determines the inversion.}}%
+      \ChartText{\ChartLeft}{275}{12}{ChartAccent}{\bfseries\Localize
+        {Движение голосов}{Voice movement}}%
+      \ChartText[base east]{\ChartRight}{275}{10.5}{ChartMuted}{\Localize
+        {В полутонах · + вверх, − вниз, 0 и пунктир — та же нота}
+        {In semitones · + up, − down, dashed 0 = same pitch}}%
+      \DrawVoiceRows
+      \directlua{PrintProgression()}%
+      \DrawFooter
+    \end{tikzpicture}%
+  }%
+}%
+\null
+\end{document}
