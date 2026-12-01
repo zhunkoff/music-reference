@@ -35,6 +35,7 @@
 
 \begin{luacode*}
 local phrases = ImprovisationPhrases
+local caged_positions = CagedMap.pair("C").positions
 local keys = {
   C = {
     tonic = 0,
@@ -42,7 +43,7 @@ local keys = {
     intervals = {0, 2, 4, 5, 7, 9, 11},
     degrees = {"1", "2", "3", "4", "5", "6", "7"},
     pentatonic = {[1]=true, [2]=true, [3]=true, [5]=true, [6]=true},
-    position = CagedMap.positions[1], -- A form, frets 2–5
+    position = caged_positions[1], -- A form, frets 2–5
     chords = phrases.C.chords,
   },
   A = {
@@ -51,7 +52,7 @@ local keys = {
     intervals = {0, 2, 3, 5, 7, 8, 10},
     degrees = {"1", "2", "♭3", "4", "5", "♭6", "♭7"},
     pentatonic = {[1]=true, [3]=true, [4]=true, [5]=true, [7]=true},
-    position = CagedMap.positions[2], -- G form, frets 5–8
+    position = caged_positions[2], -- G form, frets 5–8
     chords = phrases.A.chords,
   },
 }
@@ -77,12 +78,13 @@ function PrintImprovisationScale(key_name)
     tex.sprint(string.format([[\ScaleComparisonCell{%d}{%s}{%s}{%s}]],
       degree, key.degrees[degree], note, key.pentatonic[degree] and note or "—"))
   end
-  tex.sprint(string.format([[\PositionLabel{%s}{%d}{%d}]], table.unpack(key.position)))
+  local position = key.position
+  tex.sprint(string.format([[\PositionLabel{%s}{%d}{%d}]], position.name, position.first, position.last))
 end
 
 function PrintChordMaps(key_name)
   local key = keys[key_name]
-  local _, first_fret, last_fret = table.unpack(key.position)
+  local first_fret, last_fret = key.position.first, key.position.last
   local by_pitch = CagedMap.by_pitch(key.tonic, key.intervals, key.scale)
   local degree_by_pitch = CagedMap.by_pitch(key.tonic, key.intervals, key.degrees)
   for index, chord in ipairs(key.chords) do

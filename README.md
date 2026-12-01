@@ -154,6 +154,7 @@ positions each, with tonic-relative degrees, shared frets, and a transposition
 example.
 
 - [Shared TeX source](guitar/scales/major-natural-minor.tex)
+- [Build all four map types for a different key pair](BUILD.md#guitar-maps-for-a-selected-key-pair)
 
 <a name="ref-guitar-pentatonic-maps"></a>
 
