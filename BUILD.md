@@ -691,6 +691,23 @@ The files are `scales-and-chord-tones.en.pdf` and `scales-and-chord-tones.ru.pdf
 100% / actual size. Check the chord badges, target and passing labels, staff
 and tablature alignment, and links in color and grayscale.
 
+The two examples use four MP3s in [the audio directory](guitar/improvisation/audio).
+The PDFs link to these files on the public `main` branch. Keep their paths stable
+so links in published PDFs continue to work. All four tracks are by Sergey
+Zhunkov under [CC BY 4.0](LICENSE).
+
+After changing the phrases, regenerate the MP3s from the shared note and chord
+data with TeX Live's `texlua` and FFmpeg with the `libmp3lame` encoder.
+
+```sh
+just build-practice-audio
+```
+
+Check that each demo matches the score and that its accompaniment-only version
+has the same tempo and chord changes. Open both links on each example page in
+the standalone PDFs and in both books. After the files reach `main`, verify
+playback of all four downloads.
+
 ### Rhythm and meter
 
 The [shared TeX source](theory/rhythm/rhythm-and-meter.tex) produces two

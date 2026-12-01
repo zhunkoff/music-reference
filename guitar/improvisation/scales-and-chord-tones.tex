@@ -26,7 +26,15 @@
   \hypersetup{pdflang={en}}
 \fi
 
+\IfFileExists{phrase-data.lua}{%
+  \newcommand{\ImprovisationPhraseFile}{phrase-data.lua}%
+}{%
+  \newcommand{\ImprovisationPhraseFile}{guitar/improvisation/phrase-data.lua}%
+}
+\directlua{ImprovisationPhrases = dofile("\luaescapestring{\ImprovisationPhraseFile}")}
+
 \begin{luacode*}
+local phrases = ImprovisationPhrases
 local keys = {
   C = {
     tonic = 0,
@@ -35,14 +43,7 @@ local keys = {
     degrees = {"1", "2", "3", "4", "5", "6", "7"},
     pentatonic = {[1]=true, [2]=true, [3]=true, [5]=true, [6]=true},
     position = CagedMap.positions[1], -- A form, frets 2–5
-    chords = {{"C", "I", 1}, {"F", "IV", 4}, {"G", "V", 5}},
-    bars = {
-      -- Chord index, followed by {string, fret, duration in eighths, optional T/P}.
-      {1, {{2,5,2,"T"}, {2,3,1,"P"}, {3,5,1}, {4,5,4,"T"}}},
-      {2, {{3,2,2,"T"}, {4,5,1,"P"}, {4,3,1}, {3,5,4,"T"}}},
-      {3, {{3,4,2,"T"}, {2,3,2}, {4,5,4,"T"}}},
-      {1, {{4,5,2,"T"}, {4,2,2}, {5,3,4,"T"}}},
-    },
+    chords = phrases.C.chords,
   },
   A = {
     tonic = 9,
@@ -51,13 +52,7 @@ local keys = {
     degrees = {"1", "2", "♭3", "4", "5", "♭6", "♭7"},
     pentatonic = {[1]=true, [3]=true, [4]=true, [5]=true, [7]=true},
     position = CagedMap.positions[2], -- G form, frets 5–8
-    chords = {{"Am", "i", 1}, {"Dm", "iv", 4}, {"Em", "v", 5}},
-    bars = {
-      {1, {{3,5,2,"T"}, {3,7,1,"P"}, {2,5,1}, {4,7,4,"T"}}},
-      {2, {{4,7,4,"T"}, {3,7,2}, {2,6,2,"T"}}},
-      {3, {{2,5,2,"T"}, {2,8,2}, {1,7,4,"T"}}},
-      {1, {{1,5,2,"T"}, {2,5,2}, {4,7,4,"T"}}},
-    },
+    chords = phrases.A.chords,
   },
 }
 
@@ -124,14 +119,14 @@ local letter_index = {C=0, D=1, E=2, F=3, G=4, A=5, B=6}
 function PrintPhrase(key_name)
   local key = keys[key_name]
   local by_pitch = CagedMap.by_pitch(key.tonic, key.intervals, key.scale)
-  for bar_index, bar in ipairs(key.bars) do
+  for bar_index, bar in ipairs(phrases[key_name].bars) do
     local chord = key.chords[bar[1]]
     local roles = roles_by_note(key, chord)
     tex.sprint(string.format([[\BeginBar{%d}{%s}]], bar_index, chord[1]))
     local onset, notes = 0, {}
     for index, event in ipairs(bar[2]) do
       local string_number, fret, duration, mark = table.unpack(event)
-      local pitch = CagedMap.open_strings[string_number][1] + fret
+      local pitch = phrases.sounding_pitch(string_number, fret)
       local note = by_pitch[pitch % 12]
       -- Written an octave above sounding pitch. Step 0 is E4, the bottom line.
       local step = 7 * (math.floor(pitch / 12) - 4) + letter_index[note] - 2
@@ -167,6 +162,10 @@ function PrintPhrase(key_name)
     end
     tex.sprint([[\end{scope}]])
   end
+end
+
+function PrintPracticeAudio(key_name)
+  tex.sprint(string.format([[\PracticeAudio{%s}{%d}]], phrases[key_name].audio_slug, phrases.bpm))
 end
 \end{luacode*}
 
@@ -220,7 +219,7 @@ end
 
 \newcommand{\StaffBottom}{162}
 \newcommand{\StaffY}[1]{\StaffBottom+3.5*(#1)}
-\newcommand{\TabY}[1]{136-7.5*(#1-1)}
+\newcommand{\TabY}[1]{141-7.5*(#1-1)}
 \newcommand{\BeatX}[1]{17+19.5*(#1)}
 \newcommand{\BeginBar}[2]{%
   \begin{scope}[shift={({94+178*(#1-1)},0)}]
@@ -259,6 +258,19 @@ end
     ({\BeatX{#1}+3.85*(#7)},{\StaffBottom+#5})
     -- ({\BeatX{#3}+3.85*(#7)},{\StaffBottom+#6});
 }
+\newcommand{\PracticeAudioURL}[1]{%
+  https://raw.githubusercontent.com/zhunkoff/music-reference/main/guitar/improvisation/audio/#1.mp3%
+}
+\newcommand{\PracticeAudio}[2]{%
+  \ChartText{\ChartLeft}{89}{10.5}{ChartInk}{%
+    \Localize{Темп: #2 уд/мин (четверть)}{Tempo: #2 BPM (quarter note)}\quad
+    \href{\PracticeAudioURL{#1-demo}}{%
+      \underline{\Localize{Фраза с аккомпанементом}{Phrase with accompaniment}}}\quad
+    \href{\PracticeAudioURL{#1-backing}}{%
+      \underline{\Localize{Только аккомпанемент}{Accompaniment only}}}\quad
+    \Localize{Послушайте фразу, затем сыграйте её под аккомпанемент.}%
+      {Listen to the phrase, then play it over the accompaniment.}}%
+}
 \newcommand{\DrawPhrase}[1]{%
   \ChartText{\ChartLeft}{248}{12}{ChartHeading}{\bfseries\Localize{Сыграйте фразу}{Play the phrase}}%
   \ChartText{281}{248}{10.5}{ChartInk}{\Localize
@@ -284,8 +296,8 @@ end
   \ChartText[base]{91}{\StaffY{0}}{28}{black}{\lilyGlyph{four}}%
   \node[fill=white,inner sep=2bp,align=center,font=\fontsize{9bp}{10bp}\selectfont\bfseries]
     at (71,{\TabY{3.5}}) {T\\A\\B};
-  \directlua{PrintPhrase("#1")}%
-  \ChartText{\ChartLeft}{82}{10.5}{ChartMuted}{\Localize
+  \directlua{PrintPhrase("#1"); PrintPracticeAudio("#1")}%
+  \ChartText{\ChartLeft}{78}{10.5}{ChartMuted}{\Localize
     {Гитара звучит на октаву ниже записи (8 под ключом). Цифры TAB — лады, ритм указан на нотном стане.}
     {Guitar sounds an octave below the written notes (8 under the clef). TAB numbers give frets. Read rhythm from the staff.}}%
 }
@@ -324,8 +336,8 @@ end
     {Aim for a chord tone and listen to how neighboring notes lead to it.}}%
   \directlua{PrintImprovisationScale("#2"); PrintChordMaps("#2")}%
   \DrawPhrase{#2}%
-  \ChartText{\ChartLeft}{68}{10.5}{ChartInk}{#3}%
-  \ChartText{\ChartLeft}{55}{10.5}{ChartInk}{#4}%
+  \ChartText{\ChartLeft}{67}{10.5}{ChartInk}{#3}%
+  \ChartText{\ChartLeft}{56}{10.5}{ChartInk}{#4}%
   \DrawImprovisationFooter
 }
 
