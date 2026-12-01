@@ -23,6 +23,7 @@
 Таблица аппликатур аккордов для шестиструнной гитары в стандартном строе
 E A D G B E, от шестой струны к первой.
 
+- [Скачать PDF с номерами пальцев](https://github.com/zhunkoff/music-reference/releases/latest/download/guitar-chords.ru.pdf)
 - [Исходник TeX с поддержкой русского и английского](guitar/chords/6-string-standard-tuning.tex)
 
 <a name="ref-fretboard"></a>
@@ -33,6 +34,7 @@ E A D G B E, от шестой струны к первой.
 до 12-го лада. Каждый вариант занимает один альбомный лист A4. Макет у обоих
 вариантов подписей общий.
 
+- [Скачать PDF с названиями нот](https://github.com/zhunkoff/music-reference/releases/latest/download/guitar-fretboard.ru.pdf)
 - [Общий исходник TeX](guitar/fretboard/6-string-fretboard.tex)
 
 <a name="ref-triad-inversions"></a>
@@ -203,8 +205,9 @@ E A D G B E, от шестой струны к первой.
 и книжной ориентации. В приложение также входит альбомный лист с пустыми
 схемами грифа.
 
+- [Скачать листы для занятий (PDF)](https://github.com/zhunkoff/music-reference/releases/latest/download/practice-worksheets.ru.pdf)
+- [Номера страниц для печати отдельных шаблонов](BUILD.ru.md#листы-для-занятий-музыкой)
 - [Общий исходник TeX](practice/worksheets/worksheets.tex)
-- [Сборка и печать отдельных листов](BUILD.ru.md#листы-для-занятий-музыкой)
 
 Исходники TeX сгруппированы по инструментам, разделам теории музыки и темам.
 PDF создаются при сборке.

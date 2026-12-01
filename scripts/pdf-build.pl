@@ -68,9 +68,9 @@ sub read_yaml_options {
 }
 
 sub read_build_config {
-    my $file = 'build.yaml';
+    my ($file) = @_;
     my $config = { defaults => {}, documents => {}, book => { table_of_contents => 1 } };
-    return $config unless -e $file || -l $file;
+    return $config unless defined $file && (-e $file || -l $file);
 
     eval { require YAML::PP; YAML::PP->VERSION(0.027); 1 }
         or die "$file: install YAML::PP 0.027 or newer for the Perl used by latexmk.\n$@";
@@ -200,13 +200,20 @@ sub run_latexmk {
 
 sub build_pdfs {
     my ($target, %arguments) = @_;
-    my $config = read_build_config();
+    my $config = read_build_config('build.yaml');
     my %cli;
     for my $name (sort keys %arguments) {
         my $value = $arguments{$name};
         next unless defined $value && length $value;
         $cli{$name} = validate_build_value($name, $value, "Command-line $name");
     }
+    build_pdf_target($target, $config, \%cli);
+    exit 0;
+}
+
+sub build_pdf_target {
+    my ($target, $config, $options) = @_;
+    my %cli = %$options;
 
     my @plan;
     my $book_language;
@@ -246,6 +253,40 @@ sub build_pdfs {
         my $source = write_book_source($book_language, $config->{book}{table_of_contents}, @plan);
         my $stem = $source =~ s/\.tex\z//r;
         run_latexmk($source, $stem);
+    }
+    return @plan;
+}
+
+sub build_release_pdfs {
+    # Release assets have fixed standalone variants and ignore local overrides.
+    my $config = read_build_config();
+    my %release_names = (
+        'guitar-chords'        => 'guitar-chords',
+        'fretboard'            => 'guitar-fretboard',
+        'practice-worksheets'  => 'practice-worksheets',
+    );
+    my %assets;
+    for my $language (qw(en ru)) {
+        my @plan = build_pdf_target('book', $config, {
+            language => $language,
+            show_finger_numbers => 'true',
+            fretboard_labels => 'notes',
+        });
+        my %stems = map { $_->{document}[1] => $_->{stem} } @plan;
+        $assets{"music-reference.$language.pdf"} = "build/music-reference.$language.pdf";
+        for my $section (sort keys %release_names) {
+            my $stem = $stems{$section} // die "Missing release document '$section'\n";
+            $assets{"$release_names{$section}.$language.pdf"} = "$stem.pdf";
+        }
+    }
+
+    for my $name (sort keys %assets) {
+        my $source = $assets{$name};
+        open my $pdf, '<:raw', $source or die "Cannot open $source: $!\n";
+        my $contents = do { local $/; <$pdf> };
+        die "$source: empty PDF\n" unless defined $contents && length $contents;
+        close $pdf or die "Cannot close $source: $!\n";
+        write_build_file("build/release/$name", $contents);
     }
     exit 0;
 }
