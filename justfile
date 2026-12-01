@@ -60,6 +60,10 @@ build-triads $language="":
 build-guitar-improvisation $language="":
     latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(scales-and-chord-tones), language => $ENV{language});'
 
+# Render the four MP3s for the guitar improvisation guide.
+build-practice-audio:
+    texlua guitar/improvisation/render-practice-audio.lua
+
 # Build the printable music practice worksheets.
 build-worksheets $language="":
     latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(practice-worksheets), language => $ENV{language});'
