@@ -36,10 +36,10 @@ outputs. Publish the combined PDFs as GitHub Release assets.
 ## Build and verification
 
 - Use the project's `just` recipes for standard builds and cleanup.
-- Register each new document in `@documents` in [latexmkrc](latexmkrc), using a
-  repository-relative TeX path, an ID matching the `ref-<id>` anchors in both
-  READMEs, and bookmark titles in English and Russian. The registry defines
-  the order in the book.
+- Register each new document in its group in `@book_groups` in
+  [latexmkrc](latexmkrc), using a repository-relative TeX path, an ID matching
+  the `ref-<id>` anchors in both READMEs, and titles in English and Russian.
+  The registry defines the order in the book and supplies `@documents`.
 - After changing TeX, run `just build-all` and visually inspect both language
   PDFs. Check page layout, symbols, finger numbers, clipping, and overlaps.
 - After changing the book build, run `just build-book` and `just build-book ru`.

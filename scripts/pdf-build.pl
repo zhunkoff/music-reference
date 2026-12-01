@@ -3,6 +3,7 @@
 
 use strict;
 use warnings;
+use Encode ();
 use File::Basename ();
 use File::Path ();
 use File::Spec ();
@@ -10,7 +11,7 @@ use File::Temp ();
 use JSON::PP ();
 
 # Loaded after latexmkrc, which owns the document registry and engine settings.
-our @documents;
+our (@book_groups, @documents);
 
 # The defaults match those in the standalone TeX sources.
 my %build_options = (
@@ -161,19 +162,28 @@ sub write_build_file {
 
 sub write_book_source {
     my ($language, $show_contents, @plan) = @_;
-    my $title_index = $language eq 'en' ? 2 : 3;
-    my $sections = join '', map {
-        my $anchor = $_->{document}[1];
-        my $title = $_->{document}[$title_index];
-        "\\BookDocument{$_->{stem}}{$anchor}{$title}%\n";
-    } @plan;
+    my $language_index = $language eq 'en' ? 0 : 1;
+    my $document_title_index = $language_index + 2;
+    my %stems = map { $_->{document}[1] => $_->{stem} } @plan;
+    my $sections = '';
+    for my $group (@book_groups) {
+        my $group_title = $group->[$language_index];
+        my $documents = $group->[2];
+        my $first_anchor = $documents->[0][1];
+        $sections .= "\\BookGroup{$first_anchor}{$group_title}%\n";
+        for my $document (@$documents) {
+            my $anchor = $document->[1];
+            my $title = $document->[$document_title_index];
+            $sections .= "\\BookDocument{$stems{$anchor}}{$anchor}{$title}%\n";
+        }
+    }
     my $contents_flag = $show_contents ? 'true' : 'false';
     my $contents = "\\def\\ChartLanguage{$language}\n"
         . "\\def\\BookShowContents{$contents_flag}\n"
         . "\\input{accent-color.tex}\n"
         . "\\def\\BookDocuments{%\n$sections}\n"
         . "\\input{../book/music-reference.tex}\n";
-    return write_build_file("build/music-reference.$language.tex", $contents);
+    return write_build_file("build/music-reference.$language.tex", Encode::encode('UTF-8', $contents));
 }
 
 sub run_latexmk {
