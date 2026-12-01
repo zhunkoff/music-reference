@@ -402,8 +402,9 @@ The output is `build/music-reference.en.pdf` or `build/music-reference.ru.pdf`.
 Changing a section variant, the accent color, or the contents setting rebuilds
 the book at the same path without a clean build.
 
-By default, both languages start with a landscape A4 contents page. Each entry
-shows the section's starting page in the combined PDF and links to that page.
+By default, both languages start with a landscape A4 contents page. It groups
+documents by topic, with each indented entry showing and linking to the
+document's starting page in the combined PDF.
 The `book.table_of_contents` setting accepts the YAML booleans `true` and `false`.
 It defaults to `true` when the key or `build.yaml` is absent. To omit the page,
 add this to `build.yaml`.
@@ -413,13 +414,15 @@ book:
   table_of_contents: false
 ```
 
-With `false`, the first reference section starts on page 1. The setting applies
-to `just build-book` in both languages. For a print check, select A4 at 100% /
-actual size and match each page's orientation.
+With `false`, the first reference section starts on page 1 and the grouped
+bookmarks remain available. The setting applies to `just build-book` in both
+languages. For a print check, select A4 at 100% / actual size and match each
+page's orientation.
 
 The build compiles the selected individual variants and includes each once in
-the order defined in [latexmkrc](latexmkrc). The registry supplies the titles
-and order for the contents page and bookmarks.
+the order defined in [latexmkrc](latexmkrc). The registry supplies the groups,
+titles, and order for both the contents page and the bookmarks. Each group
+bookmark opens the first document in the group.
 LuaLaTeX runs [the book wrapper](book/music-reference.tex).
 `pdfpages` inserts the pages at their original sizes, and `newpax` restores
 clickable links. Links between book sections open the corresponding pages.
@@ -850,14 +853,15 @@ require build parameters.
 
 ### Adding a document
 
-Register each document's repository-relative TeX path in `@documents` in
-[`latexmkrc`](latexmkrc) with its reference anchor, English and Russian bookmark
+Register each document in its group in `@book_groups` in [`latexmkrc`](latexmkrc)
+with its repository-relative TeX path, reference anchor, English and Russian
 titles, and any supported variant keys. All registered documents support
 `language` through `\ChartLanguage` and define `ChartAccent` from the HTML
 color macro `\ChartAccentHex`, with a fallback of `195755` for direct builds.
 Documents with fingerings can declare `show_finger_numbers` and use
 `\ShowFingerNumbers` (`true` or `false`).
-The registry also supplies `@default_files` for latexmk and cleanup.
+The registry also supplies the flat `@documents` list and `@default_files`
+for latexmk and cleanup.
 
 ## Troubleshooting
 
@@ -867,7 +871,7 @@ The registry also supplies `@default_files` for latexmk and cleanup.
 | `lualatex` is unavailable | Open a new shell and check the executable path. On Windows, check the TeX Live installer search-path option. On Linux, use the binary directory reported by the upstream installer if you installed TeX Live that way. |
 | A `.sty` file or Babel locale is missing | Use `kpsewhich` to check the file. Install its package through TeX Live Manager / MacTeX's TeX Live Utility, or through the Linux distribution's package manager (`apt`, `dnf`, `emerge`, or `zypper`). |
 | DejaVu Sans Condensed cannot be found | Check both `.ttf` files with `kpsewhich` and install the `dejavu` TeX Live package. The source loads these font files from the TeX installation. |
-| The TeX source file cannot be found | Check the path in `@documents` in `latexmkrc`. Run `just` from the repository root or a directory inside it. |
+| The TeX source file cannot be found | Check the path in `@book_groups` in `latexmkrc`. Run `just` from the repository root or a directory inside it. |
 | Compilation stops with a LaTeX error | Read the first error in the matching `.log` file. Check `lualatex --version` and the packages listed above. |
 
 On macOS, MacTeX exposes its active executables through `/Library/TeX/texbin`. If
