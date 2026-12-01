@@ -22,12 +22,13 @@ jobs:
       - name: Build the Docker image
         run: docker build --tag music-reference-build .
 
-      - name: Check README anchors and build release PDFs
+      - name: Check README anchors and triads, then build release PDFs
         run: |
           docker run --rm --user "$(id -u):$(id -g)" \
             --mount "type=bind,source=$PWD,target=/workspace" \
             --entrypoint sh music-reference-build -ec '
               just check-readme-anchors
+              just check-triad-inversions
               just build-release
               for language in en ru; do
                 for asset in music-reference guitar-chords guitar-fretboard practice-worksheets; do

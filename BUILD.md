@@ -678,6 +678,9 @@ Each PDF in `guitar/triads` has two landscape A4 pages, one for C and one for Cm
 The charts use compact closed shapes at the lowest available frets and label
 chord degrees beside each dot.
 
+Run `just check-triad-inversions` to verify the chord tones and bass note of all
+24 shapes. CI runs the same check before building the release PDFs.
+
 | File | Contents |
 | --- | --- |
 | `triad-inversions.en.pdf` | English guitar triad inversion charts |
