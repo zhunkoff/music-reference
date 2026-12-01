@@ -84,6 +84,10 @@ build-release:
 check-readme-anchors:
     latexmk -norc -r latexmkrc -r scripts/check-readme-anchors.pl -e 'check_readme_anchors();'
 
+# Check the chord tones and inversions in the guitar triad charts.
+check-triad-inversions:
+    texlua scripts/check-triad-inversions.lua
+
 # Remove auxiliary files for registered documents.
 clean:
     latexmk -c

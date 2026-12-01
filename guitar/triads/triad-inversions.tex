@@ -60,26 +60,15 @@
   \hypersetup{pdflang={en}}
 \fi
 
-\begin{luacode*}
-local openStrings = {64, 59, 55, 50, 45, 40} -- Sounding MIDI pitches, strings 1-6.
-
--- Rows are string groups 1-3 through 4-6. Columns are root position and
--- first and second inversions. Each triple runs from the bass string up.
--- Choose the lowest compact fretted position for each combination.
-local voicings = {
-  major = {
-    {{5, 5, 3}, {9, 8, 8},    {12, 13, 12}},
-    {{10, 9, 8}, {14, 12, 13}, {5, 5, 5}},
-    {{15, 14, 12}, {7, 5, 5},  {10, 10, 9}},
-    {{8, 7, 5}, {12, 10, 10},  {3, 3, 2}},
-  },
-  minor = {
-    {{5, 4, 3}, {8, 8, 8},    {12, 13, 11}},
-    {{10, 8, 8}, {13, 12, 13}, {5, 5, 4}},
-    {{15, 13, 12}, {6, 5, 5},  {10, 10, 8}},
-    {{8, 6, 5}, {11, 10, 10},  {3, 3, 1}},
-  },
+\IfFileExists{triad-voicings.lua}{%
+  \newcommand{\TriadVoicingFile}{triad-voicings.lua}%
+}{%
+  \newcommand{\TriadVoicingFile}{guitar/triads/triad-voicings.lua}%
 }
+\directlua{TriadVoicingData = dofile("\luaescapestring{\TriadVoicingFile}")}
+
+\begin{luacode*}
+local triads = TriadVoicingData
 
 function PrintTriadVoicings(quality)
   local degrees = {[0] = "1", [7] = "5"}
@@ -88,18 +77,18 @@ function PrintTriadVoicings(quality)
   else
     degrees[3] = "♭3"
   end
-  for row, group in ipairs(voicings[quality]) do
-    local bassString = row + 2
+  for row, group in ipairs(triads.voicings[quality]) do
+    local lastString = triads.string_number(row, 1)
     for column, frets in ipairs(group) do
       local firstFret = math.min(table.unpack(frets))
       local notes = {}
       for index, fret in ipairs(frets) do
-        local stringNumber = bassString - index + 1
-        local pitchClass = (openStrings[stringNumber] + fret) % 12
+        local stringNumber = triads.string_number(row, index)
+        local pitchClass = triads.sounding_pitch(stringNumber, fret) % 12
         notes[index] = string.format("%d/%d/%s", stringNumber, fret, degrees[pitchClass])
       end
       tex.sprint(string.format([[\DrawTriad{%d}{%d}{%d}{%d}{%s}]],
-        row, column, firstFret, bassString, table.concat(notes, ",")))
+        row, column, firstFret, lastString, table.concat(notes, ",")))
     end
   end
 end
