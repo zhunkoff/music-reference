@@ -23,6 +23,7 @@ can be built separately from the TeX sources.
 A chord fingering chart for a six-string guitar in standard tuning E A D G B E,
 from the sixth string to the first.
 
+- [Download the PDF with finger numbers](https://github.com/zhunkoff/music-reference/releases/latest/download/guitar-chords.en.pdf)
 - [TeX source with Russian and English support](guitar/chords/6-string-standard-tuning.tex)
 
 <a name="ref-fretboard"></a>
@@ -33,6 +34,7 @@ A one-page landscape A4 map of sounding notes on a six-string guitar in standard
 tuning, from the open strings through fret 12. The two label variants share the
 same layout.
 
+- [Download the PDF with note names](https://github.com/zhunkoff/music-reference/releases/latest/download/guitar-fretboard.en.pdf)
 - [Shared TeX source](guitar/fretboard/6-string-fretboard.tex)
 
 <a name="ref-triad-inversions"></a>
@@ -199,8 +201,9 @@ Nine A4 sheets for handwriting. Blank music staff, guitar tablature, aligned
 staff and tablature, and chord grids each come in landscape and portrait.
 The appendix also includes a landscape sheet of blank fretboard diagrams.
 
+- [Download the worksheets PDF](https://github.com/zhunkoff/music-reference/releases/latest/download/practice-worksheets.en.pdf)
+- [Page numbers for printing individual templates](BUILD.md#music-practice-worksheets)
 - [Shared TeX source](practice/worksheets/worksheets.tex)
-- [Build and print individual sheets](BUILD.md#music-practice-worksheets)
 
 TeX sources are grouped by instrument or area of music theory and topic.
 PDFs are generated during the build.

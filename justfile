@@ -76,6 +76,10 @@ build-all $fingers="":
 build-book $language="":
     latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(book), language => $ENV{language});'
 
+# Build both books and the selected individual PDFs into build/release.
+build-release:
+    latexmk -r scripts/pdf-build.pl -e 'build_release_pdfs();'
+
 # Check both README files against the book's document registry.
 check-readme-anchors:
     latexmk -norc -r latexmkrc -r scripts/check-readme-anchors.pl -e 'check_readme_anchors();'

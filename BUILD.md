@@ -426,10 +426,34 @@ clickable links. Links between book sections open the corresponding pages.
 The separate PDFs link to the matching sections of the language's README.
 The `build/` directory contains the books and their intermediate files.
 
-To prepare a release, set the download links in both READMEs to the release tag.
-Build both language versions from a fresh checkout of the release commit.
-Check the bookmarks and links, then manually attach both PDFs to the GitHub
-Release for that tag. Keep generated PDFs out of Git tracking.
+### Release PDFs
+
+Set the book download links in both READMEs to the release tag. Build the
+release PDFs from a fresh checkout of the release commit.
+
+```sh
+just build-release
+```
+
+The recipe uses the repository defaults and collects eight PDFs in
+`build/release/`. Each name below has an `.en.pdf` and a `.ru.pdf` edition.
+
+| Asset name stem | Contents |
+| --- | --- |
+| `music-reference` | Combined book |
+| `guitar-chords` | Standard-tuning guitar chord chart with finger numbers |
+| `guitar-fretboard` | Guitar fretboard map with note names |
+| `practice-worksheets` | All nine [music practice worksheets](#music-practice-worksheets) |
+
+Check the book bookmarks and links and the standalone page sizes. The chord
+chart and fretboard map use landscape A4. Match the orientation in the worksheet
+page table when printing individual templates at 100% / actual size.
+
+Manually attach all eight PDFs to the GitHub Release for the tag. The standalone
+links in both READMEs use the latest release, so include all six standalone
+assets before publishing a release as latest. After publishing, open each
+standalone download link and verify that it returns the correct language and
+document. Keep generated PDFs out of Git tracking.
 
 ### Individual PDFs
 

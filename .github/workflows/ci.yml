@@ -22,18 +22,20 @@ jobs:
       - name: Build the Docker image
         run: docker build --tag music-reference-build .
 
-      - name: Check README anchors and build both books
+      - name: Check README anchors and build release PDFs
         run: |
           docker run --rm --user "$(id -u):$(id -g)" \
             --mount "type=bind,source=$PWD,target=/workspace" \
             --entrypoint sh music-reference-build -ec '
               just check-readme-anchors
+              just build-release
               for language in en ru; do
-                just build-book "$language"
-                pdf="build/music-reference.$language.pdf"
-                if [ ! -s "$pdf" ]; then
-                  printf "Missing or empty PDF: %s\n" "$pdf" >&2
-                  exit 1
-                fi
+                for asset in music-reference guitar-chords guitar-fretboard practice-worksheets; do
+                  pdf="build/release/$asset.$language.pdf"
+                  if [ ! -s "$pdf" ]; then
+                    printf "Missing or empty PDF: %s\n" "$pdf" >&2
+                    exit 1
+                  fi
+                done
               done
             '
