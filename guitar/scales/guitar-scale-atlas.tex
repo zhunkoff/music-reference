@@ -1,0 +1,114 @@
+% Copyright (c) 2026 Sergey Zhunkov.
+% SPDX-License-Identifier: CC-BY-4.0
+% https://creativecommons.org/licenses/by/4.0/
+%
+% Build from the repository root with just build-guitar-scale-atlas en.
+% Set \ChartLanguage to en or ru before loading this source. English is the default.
+\documentclass[a4paper,landscape]{article}
+\IfFileExists{caged-map-common.tex}{%
+  \input{caged-map-common.tex}%
+  \input{diatonic-map-pages.tex}%
+  \input{pentatonic-map-pages.tex}%
+}{%
+  \input{guitar/scales/caged-map-common.tex}%
+  \input{guitar/scales/diatonic-map-pages.tex}%
+  \input{guitar/scales/pentatonic-map-pages.tex}%
+}
+
+\newcommand{\AtlasTitle}{\Localize{Атлас гамм и пентатоник для гитары}{Guitar scale and pentatonic atlas}}
+\newcommand{\AtlasIndex}{\Localize{Указатель}{Index}}
+\hypersetup{
+  pdfauthor={Sergey Zhunkov},
+  pdftitle={\AtlasTitle},
+  pdfsubject={\Localize{Карты гамм на грифе гитары}{Guitar fretboard scale maps}},
+  colorlinks=true,
+  urlcolor=ChartHeading,
+  linkcolor=ChartHeading
+}
+\ifChartRussian
+  \hypersetup{pdflang={ru-RU}}
+\else
+  \hypersetup{pdflang={en}}
+\fi
+
+\begin{luacode*}
+local function pair_name(key)
+  local pair = CagedMap.pair(key)
+  return string.format([[\AtlasPairName{%s}{%s}]], pair.major.notes[1].name, pair.minor.notes[1].name)
+end
+
+function PrintAtlasIndex()
+  for pitch = 0, #CagedMap.major_keys do
+    local names = {}
+    for index, key in ipairs(CagedMap.major_keys[pitch]) do
+      names[index] = pair_name(key)
+    end
+    tex.sprint(string.format([[\AtlasIndexRow{%d}{%s}{%s}]],
+      pitch, names[1], table.concat(names, " · ", 2)))
+  end
+end
+
+function PrintAtlasPairs()
+  for pitch = 0, #CagedMap.major_keys do
+    local key = CagedMap.major_keys[pitch][1]
+    tex.sprint(string.format([[\PrintAtlasPair{%d}{%s}{%s}]], pitch, key, pair_name(key)))
+  end
+end
+\end{luacode*}
+
+\newcommand{\AtlasPairName}[2]{#1 \Localize{мажор}{major} / #2 \Localize{минор}{minor}}
+
+\newcommand{\AtlasIndexRow}[3]{%
+  \pgfmathsetmacro{\RowLeft}{\ChartLeft+400*floor(#1/6)}%
+  \pgfmathsetmacro{\RowTop}{437-56*mod(#1,6)}%
+  \draw[ChartRule,line width=.55bp] (\RowLeft,\RowTop) -- ({\RowLeft+374},\RowTop);
+  \ChartText{\RowLeft}{\RowTop-22}{14}{ChartHeading}{%
+    \hyperlink{atlas-pair-#1.0}{\bfseries #2}}%
+  \ChartText[base east]{\RowLeft+374}{\RowTop-22}{12}{ChartInk}{%
+    \pageref*{atlas-#1-first}–\pageref*{atlas-#1-last}}%
+  \ifstrempty{#3}{}{%
+    \ChartText{\RowLeft}{\RowTop-40}{10.5}{ChartMuted}{%
+      \hyperlink{atlas-pair-#1.0}{\Localize{Также}{Also} #3}}%
+  }%
+}
+
+\newcommand{\DrawAtlasIndex}{%
+  \DrawHeading{\AtlasTitle}{\AtlasIndex}%
+  \ChartText{\ChartLeft}{507}{12}{ChartInk}{\Localize
+    {Выберите пару тональностей. Печатайте указанные страницы на альбомном A4 в масштабе 100\%.}
+    {Choose a key pair to open its maps. Print its page range on landscape A4 at 100\%.}}%
+  \ChartText{\ChartLeft}{488}{11}{ChartMuted}{\Localize
+    {Если указаны два энгармонических названия, карты используют первое.}
+    {Where two enharmonic spellings are listed, the maps use the first.}}%
+  \foreach \x in {\ChartLeft,434} {%
+    \ChartText{\x}{450}{11}{ChartHeading}{\bfseries \Localize{Пара тональностей}{Key pair}}%
+    \ChartText[base east]{\x+374}{450}{11}{ChartHeading}{\bfseries \Localize{Страницы}{Pages}}%
+  }%
+  \directlua{PrintAtlasIndex()}%
+  \DrawFooter
+}
+
+\newcommand{\PrintAtlasPair}[3]{%
+  \pdfbookmark[0]{#3}{atlas-pair-#1}%
+  \label{atlas-#1-first}%
+  \directlua{SelectCagedMaps("#2", "")}%
+  \DiatonicPrintMapOverview[\Localize{Гаммы · Обзор грифа}{Seven-note scales · Fretboard overview}]
+  \DiatonicPrintMapMajor
+  \DiatonicPrintMapMinor
+  \directlua{SelectCagedMaps("#2", "_pentatonic")}%
+  \PentatonicPrintMapOverview[\Localize{Пентатоники · Обзор грифа}{Pentatonics · Fretboard overview}]
+  \PentatonicPrintMapMajor
+  \label{atlas-#1-last}%
+  \PentatonicPrintMapMinor
+}
+
+\begin{document}
+\hypertarget{atlas-index}{}%
+\PrintChartPage{\AtlasIndex}{\DrawAtlasIndex}
+\renewcommand{\ChartBookmarkLevel}{1}
+\apptocmd{\DrawFooter}{%
+  \ChartText[base east]{\ChartRight}{34}{10}{ChartMuted}{%
+    \hyperlink{atlas-index}{\AtlasIndex}\enspace·\enspace\thepage}%
+}{}{\PackageError{guitar-scale-atlas}{Cannot extend the map footer}{}}
+\directlua{PrintAtlasPairs()}
+\end{document}

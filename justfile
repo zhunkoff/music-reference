@@ -56,6 +56,10 @@ build-guitar-pentatonics $language="":
 build-guitar-maps $language="" $key="C":
     latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(guitar-maps), language => $ENV{language}, scale_key => $ENV{key});'
 
+# Build the standalone atlas of all 12 relative key pairs.
+build-guitar-scale-atlas $language="":
+    latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(guitar-scale-atlas), language => $ENV{language});'
+
 # Build the guitar triad inversion charts.
 build-triads $language="":
     latexmk -r scripts/pdf-build.pl -e 'build_pdfs(q(triad-inversions), language => $ENV{language});'

@@ -10,13 +10,13 @@ maps.open_strings = {
 maps.overview_frets = 24
 maps.example_shift = 2
 
--- Standard signatures, with the preferred spelling first for worked examples.
-local keys = {
+-- Standard signatures by chromatic pitch class, with the preferred spelling first.
+maps.major_keys = {
   [0] = {"C"}, {"D-flat", "C-sharp"}, {"D"}, {"E-flat"}, {"E"}, {"F"},
   {"F-sharp", "G-flat"}, {"G"}, {"A-flat"}, {"A"}, {"B-flat"}, {"B", "C-flat"},
 }
 local tonics = {}
-for pitch, spellings in pairs(keys) do
+for pitch, spellings in pairs(maps.major_keys) do
   for _, key in ipairs(spellings) do
     tonics[key] = pitch
   end
@@ -84,7 +84,7 @@ function maps.pair(key)
     major_pentatonic = make_scale(major, major_letter, major_intervals, major_pentatonic_degrees),
     minor_pentatonic = make_scale(minor, minor_letter, minor_intervals, minor_pentatonic_degrees),
     positions = transpose_positions(major),
-    example_key = keys[(major + maps.example_shift) % 12][1],
+    example_key = maps.major_keys[(major + maps.example_shift) % 12][1],
   }
 end
 
