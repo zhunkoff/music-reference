@@ -156,6 +156,13 @@ example.
 - [Shared TeX source](guitar/scales/major-natural-minor.tex)
 - [Build all four map types for a different key pair](BUILD.md#guitar-maps-for-a-selected-key-pair)
 
+<a name="ref-guitar-scale-atlas"></a>
+
+The standalone atlas covers all 12 relative major and minor pairs. Its clickable
+index lists enharmonic names and the A4 page range to print for each pair.
+
+- [Download the English guitar scale and pentatonic atlas (PDF)](https://github.com/zhunkoff/music-reference/releases/latest/download/guitar-scale-atlas.en.pdf)
+
 <a name="ref-guitar-pentatonic-maps"></a>
 
 ### Guitar pentatonic maps
@@ -166,6 +173,7 @@ closed CAGED positions, shared notes for moving between them, the degrees
 omitted from the seven-note scale, and a worked transposition.
 
 - [Shared TeX source](guitar/scales/major-minor-pentatonic.tex)
+- [Download the English atlas with pentatonic maps in all keys (PDF)](https://github.com/zhunkoff/music-reference/releases/latest/download/guitar-scale-atlas.en.pdf)
 
 <a name="ref-scales-and-chord-tones"></a>
 

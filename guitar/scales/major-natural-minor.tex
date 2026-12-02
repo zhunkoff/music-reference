@@ -12,15 +12,16 @@
   \input{guitar/scales/caged-map-common.tex}%
 }
 
-\newcommand{\ChartTitle}{\Localize{Карты гамм на грифе гитары}{Guitar scale maps}}
-\newcommand{\MajorTitle}{\MapMajorTonic\space\Localize{мажор}{major}}
-\newcommand{\MinorTitle}{\MapMinorTonic\space\Localize{натуральный минор}{natural minor}}
-\newcommand{\ExampleMajorTitle}{\ExampleMajorTonic\space\Localize{мажор}{major}}
-\newcommand{\ExampleMinorTitle}{\ExampleMinorTonic\space\Localize{натуральный минор}{natural minor}}
+\IfFileExists{diatonic-map-pages.tex}{%
+  \input{diatonic-map-pages.tex}%
+}{%
+  \input{guitar/scales/diatonic-map-pages.tex}%
+}
+
 \hypersetup{
   pdfauthor={Sergey Zhunkov},
-  pdftitle={\ChartTitle},
-  pdfsubject={\MajorTitle\space / \MinorTitle},
+  pdftitle={\DiatonicChartTitle},
+  pdfsubject={\DiatonicMajorTitle\space / \DiatonicMinorTitle},
   colorlinks=true,
   urlcolor=ChartHeading,
   linkcolor=ChartHeading
@@ -31,88 +32,8 @@
   \hypersetup{pdflang={en}}
 \fi
 
-\newcommand{\OverviewPage}{%
-  \DrawHeading{\ChartTitle}{\Localize{Обзор · Лады 1–24}{Overview · Frets 1–24}}%
-  \ChartText{\ChartLeft}{509}{11}{ChartInk}{\Localize
-    {Буквы CAGED обозначают формы открытых мажорных аккордов C, A, G, E и D. Здесь они перенесены в \MajorTitle.}
-    {CAGED names the open C, A, G, E and D major chord forms. Here they are shifted to \MajorTitle.}}%
-  \ChartText{\ChartLeft}{492}{11}{ChartInk}{\Localize
-    {Окно охватывает все ноты гаммы на указанных ладах. В \MapMinorTonic\space натуральном миноре окна те же, а тоника и ступени свои.}
-    {A window includes every scale note in its fret range. \MinorTitle\space uses the same windows with its own tonic and degrees.}}%
-  \ChartText{\ChartLeft}{475}{11}{ChartMuted}{\Localize
-    {Сверху струна 1 (E4), снизу 6 (E2). Лады идут слева направо. Карты показывают, где звучат ноты, в любом порядке.}
-    {String 1 (E4) is at the top, 6 (E2) at the bottom. Frets rise to the right. Use the maps to find notes in any order.}}%
-  \ChartText[base east]{\OverviewGridLeft-8}{433}{9}{ChartHeading}
-    {\bfseries\Localize{Формы}{Forms}}%
-  \directlua{PrintCoverage()}%
-  \ChartText{\OverviewGridLeft}{402}{14}{ChartInk}{\bfseries\MajorTitle}%
-  \DrawGrid{\OverviewGridLeft}{394}{\ChartRight-\OverviewGridLeft}{1}{24}{major}%
-  \ChartText{\OverviewGridLeft}{259}{14}{ChartInk}{\bfseries\MinorTitle}%
-  \DrawGrid{\OverviewGridLeft}{251}{\ChartRight-\OverviewGridLeft}{1}{24}{minor}%
-  \DegreeMarker{41}{108}{1}%
-  \ChartText{56}{104.5}{10.5}{ChartInk}{\Localize
-    {Тоника. В кругах указаны ступени относительно тоники. Бемоль понижает ступень одноимённого мажора на полутон.}
-    {Tonic. Circles show degrees relative to the tonic. A flat lowers the degree of the major scale on that tonic by a semitone.}}%
-  \ChartText{\ChartLeft}{85}{10.5}{ChartMuted}{\Localize
-    {Переходите между окнами по общим нотам. Через 12 ладов на той же струне ступень и форма повторяются октавой выше.}
-    {Use a shared note to switch windows. Move 12 frets up on the same string to repeat a degree and form an octave higher.}}%
-  \ChartText{\ChartLeft}{68}{10.5}{ChartMuted}{\Localize
-    {На краях обзора видна только часть некоторых окон. Ориентируйтесь на лады, доступные на вашей гитаре.}
-    {Some windows extend past the edges of the overview. Use the frets available on your guitar.}}%
-  \DrawOverviewFooter
-}
-
-% The two scales share the CAGED windows, layout and fret calculation.
-\newcommand{\PositionPage}[6]{%
-  \DrawHeading{#1}{\Localize{Пять позиций CAGED}{Five CAGED positions}}%
-  \ScaleKey{106}{509}{11}{#2}%
-  \DegreeMarker{389}{507}{1}%
-  \ChartText{404}{503.5}{11}{ChartInk}{\Localize
-    {Тоника · В кругах ступени гаммы. Аппликатура на выбор.}{Tonic · Circles show degrees. Choose your own fingering.}}%
-  \ChartText{\ChartLeft}{472}{11}{ChartMuted}{\Localize
-    {Лады сверху, звучащие высоты открытых струн слева. Границы закрытой позиции могут приходиться на любую ступень.}
-    {Frets run along the top, with open-string pitches at left. A closed window can start or end on any degree.}}%
-  \def\ExampleTitle{#3}%
-  \directlua{PrintPositions("#2", "#4")}%
-  \ChartText{\ChartLeft}{98}{10.5}{ChartInk}{#5}%
-  \ChartText{\ChartLeft}{79}{10.5}{ChartInk}{#6}%
-  \ScaleKey{590}{98}{9}{#4}%
-  \ChartText{\ChartLeft}{62}{10.5}{ChartMuted}{\Localize
-    {При транспонировании сдвигайте ноты на тех же струнах на один лад за каждый полутон между тониками.}
-    {To transpose, stay on the same strings and shift up or down by one fret per semitone between tonics.}}%
-  \DrawFooter
-}
-
-\newcommand{\DrawOverviewFooter}{%
-  \DrawFooter
-  \ChartText{\ChartLeft}{34}{9.5}{ChartInk}{\bfseries\Localize{Источники}{Sources}}%
-  \ChartText{109}{34}{9.5}{ChartMuted}{%
-    Fender · \href{https://www.fender.com/articles/scales/major-guitar-scales}{CAGED} ·
-    \href{https://www.fender.com/articles/setup/standard-tuning-how-eadgbe-came-to-be}%
-      {\Localize{стандартный строй}{standard tuning}}\qquad
-    Berklee PULSE · \href{https://pulse.berklee.edu/?id=4&lesson=4}%
-      {\Localize{мажор и натуральный минор}{major and natural minor}}}%
-  \ChartText{\ChartLeft}{19}{9.5}{ChartInk}{\bfseries\Localize{См. также}{See also}}%
-  \ChartText{109}{19}{9.5}{ChartMuted}{%
-    \href{\ReadmeReference{fretboard}}{\Localize{Карта нот на грифе}{Fretboard map}}\qquad
-    \href{\ReadmeReference{scale-construction}}{\Localize
-      {Построение гамм и пентатоник}{Scale and pentatonic construction}}}%
-}
-
 \begin{document}
-\PrintChartPage{\Localize{Обзор грифа}{Fretboard overview}}{\OverviewPage}
-\PrintChartPage{\MajorTitle}{%
-  \PositionPage{\MajorTitle}{major}{\ExampleMajorTitle}{example-major}{\Localize
-    {При переходе G → E сыграйте \MapMajorTonic\space (1) на струне 6, лад \GEndFret, или \MapMinorTonic\space (6) на струне 4, лад \EStartFret.}
-    {To move from G to E, use \MapMajorTonic\space (1) on string 6, fret \GEndFret, or \MapMinorTonic\space (6) on string 4, fret \EStartFret.}}{\Localize
-    {Для \ExampleMajorTonic\space мажора сдвиньте форму E на 2 лада вправо. Ступени сохраняются.}
-    {For \ExampleMajorTitle, move form E up 2 frets and keep the same degrees.}}%
-}
-\PrintChartPage{\MinorTitle}{%
-  \PositionPage{\MinorTitle}{minor}{\ExampleMinorTitle}{example-minor}{\Localize
-    {При переходе G → E сыграйте \MapMinorTonic\space (1) на струне 4, лад \EStartFret, или \MapMajorTonic\space (♭3) на струне 6, лад \GEndFret.}
-    {To move from G to E, use \MapMinorTonic\space (1) on string 4, fret \EStartFret, or \MapMajorTonic\space (♭3) on string 6, fret \GEndFret.}}{\Localize
-    {Для \ExampleMinorTonic\space натурального минора сдвиньте форму E на 2 лада вправо. Ступени сохраняются.}
-    {For \ExampleMinorTitle, move form E up 2 frets and keep the same degrees.}}%
-}
+\DiatonicPrintMapOverview
+\DiatonicPrintMapMajor
+\DiatonicPrintMapMinor
 \end{document}

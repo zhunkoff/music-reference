@@ -39,6 +39,8 @@ $fretboard_source = 'guitar/fretboard/6-string-fretboard.tex';
             'Guitar scale maps', 'Карты гамм на грифе гитары'],
         ['guitar/scales/major-minor-pentatonic.tex', 'guitar-pentatonic-maps',
             'Guitar pentatonic maps', 'Карты пентатоник на грифе гитары'],
+        ['guitar/scales/guitar-scale-atlas.tex', 'guitar-scale-atlas',
+            'Guitar scale and pentatonic atlas', 'Атлас гамм и пентатоник для гитары'],
         ['guitar/triads/triad-inversions.tex', 'triad-inversions',
             'Guitar triad inversions', 'Обращения трезвучий на гитаре'],
         ['guitar/triads/voice-leading.tex', 'guitar-voice-leading',
@@ -51,6 +53,8 @@ $fretboard_source = 'guitar/fretboard/6-string-fretboard.tex';
             'Appendix: Music practice worksheets', 'Приложение: Листы для занятий музыкой'],
     ]],
 );
+# Standalone references participate in document builds and cleanup.
+%standalone_only = ('guitar-scale-atlas' => 1);
 @documents = map { @{$_->[2]} } @book_groups;
 @default_files = map { $_->[0] } @documents;
 

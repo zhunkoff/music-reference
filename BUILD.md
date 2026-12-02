@@ -326,6 +326,7 @@ just build-all
 | `just build-guitar-scales en` | Build only the English guitar scale maps |
 | `just build-guitar-pentatonics en` | Build only the English guitar pentatonic maps |
 | `just build-guitar-maps en D-flat` | Build all four guitar maps for D♭ major and B♭ minor in English |
+| `just build-guitar-scale-atlas en` | Build only the English atlas of guitar scales and pentatonics |
 | `just build-guitar-improvisation en` | Build only the English guitar improvisation guide |
 | `just build-triads en` | Build only the English guitar triad inversion charts |
 | `just build-worksheets en` | Build only the English music practice worksheets |
@@ -438,7 +439,7 @@ Build the release PDFs from a fresh checkout of the release commit.
 just build-release
 ```
 
-The recipe uses the repository defaults and collects eight PDFs in
+The recipe uses the repository defaults and collects ten PDFs in
 `build/release/`. Each name below has an `.en.pdf` and a `.ru.pdf` edition.
 
 | Asset name stem | Contents |
@@ -446,13 +447,14 @@ The recipe uses the repository defaults and collects eight PDFs in
 | `music-reference` | Combined book |
 | `guitar-chords` | Standard-tuning guitar chord chart with finger numbers |
 | `guitar-fretboard` | Guitar fretboard map with note names |
+| `guitar-scale-atlas` | Standalone [guitar scale and pentatonic atlas](#guitar-scale-and-pentatonic-atlas) |
 | `practice-worksheets` | All nine [music practice worksheets](#music-practice-worksheets) |
 
 Check the book bookmarks and links and the standalone page sizes. The chord
-chart and fretboard map use landscape A4. Match the orientation in the worksheet
-page table when printing individual templates at 100% / actual size.
+chart, fretboard map, and atlas use landscape A4. Match the orientation in
+the worksheet page table when printing individual templates at 100% / actual size.
 
-All PDF download links in both READMEs use the latest release. Attach all eight
+All PDF download links in both READMEs use the latest release. Attach all ten
 PDFs to the GitHub Release for the tag and mark it as latest. After publishing,
 open each download link and verify that it returns the correct document and
 language. Keep generated PDFs out of Git tracking.
@@ -701,11 +703,37 @@ part of each octave copy at the edges.
 The D-flat example writes `major-natural-minor.en-D-flat.pdf` and
 `major-minor-pentatonic.en-D-flat.pdf` in `guitar/scales/`. The C pair uses
 the standard filenames. `just build-all` and both `just build-book` variants
-use the C major / A minor teaching examples.
+use C major and A minor for these teaching maps.
 
 Run `just check-guitar-maps` to validate all four scale types, tuning,
 degrees, spellings, and CAGED positions for all 12 pairs and their supported
 enharmonic variants. CI runs this check.
+
+### Guitar scale and pentatonic atlas
+
+The [shared TeX source](guitar/scales/guitar-scale-atlas.tex) uses the same
+map data and layouts as the individual sheets.
+
+```sh
+just build-guitar-scale-atlas en
+just build-guitar-scale-atlas ru
+```
+
+The standalone files are `guitar/scales/guitar-scale-atlas.en.pdf` and
+`guitar/scales/guitar-scale-atlas.ru.pdf`. `just build-all` builds both
+editions, and `just build-release` also collects them in `build/release/`.
+The combined books use the C major and A minor teaching maps.
+
+The first page lists 12 relative key pairs in chromatic order from C.
+Each pair has six sheets with overviews and five CAGED positions for
+the major, natural minor, major pentatonic and minor pentatonic scales.
+The charts use the first spelling listed for each pair. The index and PDF
+bookmarks open the first sheet for that pair. The footer on each sheet links
+back to the index and shows its PDF page number.
+
+Print the range shown in the index on landscape A4 at 100% / actual size.
+Check the fret and degree labels, accidental symbols and tonic markers in
+both languages, in color and grayscale.
 
 ### Guitar triad inversions
 
@@ -893,7 +921,8 @@ color macro `\ChartAccentHex`, with a fallback of `195755` for direct builds.
 Documents with fingerings can declare `show_finger_numbers` and use
 `\ShowFingerNumbers` (`true` or `false`).
 The registry also supplies the flat `@documents` list and `@default_files`
-for latexmk and cleanup.
+for latexmk and cleanup. Add a document’s anchor to `%standalone_only`
+when it should be built separately from the combined books.
 
 ## Troubleshooting
 

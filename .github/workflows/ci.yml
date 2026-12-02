@@ -32,7 +32,7 @@ jobs:
               just check-guitar-maps
               just build-release
               for language in en ru; do
-                for asset in music-reference guitar-chords guitar-fretboard practice-worksheets; do
+                for asset in music-reference guitar-chords guitar-fretboard guitar-scale-atlas practice-worksheets; do
                   pdf="build/release/$asset.$language.pdf"
                   if [ ! -s "$pdf" ]; then
                     printf "Missing or empty PDF: %s\n" "$pdf" >&2

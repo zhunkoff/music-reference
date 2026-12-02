@@ -59,32 +59,36 @@
 \directlua{CagedMap = dofile("\luaescapestring{\CagedMapFile}")}
 
 \begin{luacode*}
-local suffix = token.get_macro("ChartScaleSuffix")
-if not suffix then
-  return
-end
-local pair = CagedMap.pair(token.get_macro("ScaleMajorKey"))
-local example = CagedMap.pair(pair.example_key)
-local scales = {
-  major = pair["major" .. suffix],
-  minor = pair["minor" .. suffix],
-  ["example-major"] = example["major" .. suffix],
-  ["example-minor"] = example["minor" .. suffix],
-}
+local pair, scales, example_first, example_last
 
-token.set_macro("MapMajorTonic", pair.major.notes[1].name, "global")
-token.set_macro("MapMinorTonic", pair.minor.notes[1].name, "global")
-token.set_macro("ExampleMajorTonic", example.major.notes[1].name, "global")
-token.set_macro("ExampleMinorTonic", example.minor.notes[1].name, "global")
-local example_first, example_last
-for _, position in ipairs(pair.positions) do
-  if position.name == "E" then
-    token.set_macro("EStartFret", tostring(position.first), "global")
-    example_first = position.first + CagedMap.example_shift
-    example_last = position.last + CagedMap.example_shift
-  elseif position.name == "G" then
-    token.set_macro("GEndFret", tostring(position.last), "global")
+function SelectCagedMaps(key, suffix)
+  pair = CagedMap.pair(key)
+  local example = CagedMap.pair(pair.example_key)
+  scales = {
+    major = pair["major" .. suffix],
+    minor = pair["minor" .. suffix],
+    ["example-major"] = example["major" .. suffix],
+    ["example-minor"] = example["minor" .. suffix],
+  }
+
+  token.set_macro("MapMajorTonic", pair.major.notes[1].name, "global")
+  token.set_macro("MapMinorTonic", pair.minor.notes[1].name, "global")
+  token.set_macro("ExampleMajorTonic", example.major.notes[1].name, "global")
+  token.set_macro("ExampleMinorTonic", example.minor.notes[1].name, "global")
+  for _, position in ipairs(pair.positions) do
+    if position.name == "E" then
+      token.set_macro("EStartFret", tostring(position.first), "global")
+      example_first = position.first + CagedMap.example_shift
+      example_last = position.last + CagedMap.example_shift
+    elseif position.name == "G" then
+      token.set_macro("GEndFret", tostring(position.last), "global")
+    end
   end
+end
+
+local suffix = token.get_macro("ChartScaleSuffix")
+if suffix then
+  SelectCagedMaps(token.get_macro("ScaleMajorKey"), suffix)
 end
 
 function PrintDiatonicNote(key, index)
@@ -274,8 +278,9 @@ end
     \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}%
 }
 
+\newcommand{\ChartBookmarkLevel}{0}
 \newcommand{\PrintChartPage}[2]{%
-  \pdfbookmark[0]{#1}{scale-maps-\thepage}%
+  \pdfbookmark[\ChartBookmarkLevel]{#1}{scale-maps-\thepage}%
   \AddToHookNext{shipout/background}{%
     \put(0,-\paperheight){\begin{tikzpicture}[overlay,x=1bp,y=1bp]#2\end{tikzpicture}}%
   }%

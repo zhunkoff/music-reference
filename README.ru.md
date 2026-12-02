@@ -159,6 +159,14 @@ E A D G B E, от шестой струны к первой.
 - [Общий исходник TeX](guitar/scales/major-natural-minor.tex)
 - [Сборка всех четырёх карт для другой пары тональностей](BUILD.ru.md#карты-для-выбранной-пары-тональностей)
 
+<a name="ref-guitar-scale-atlas"></a>
+
+Отдельный атлас охватывает все 12 пар параллельных тональностей. В указателе
+со ссылками приведены энгармонические названия и диапазоны страниц A4 для
+печати каждой пары.
+
+- [Скачать атлас гамм и пентатоник на русском (PDF)](https://github.com/zhunkoff/music-reference/releases/latest/download/guitar-scale-atlas.ru.pdf)
+
 <a name="ref-guitar-pentatonic-maps"></a>
 
 ### Карты пентатоник на грифе гитары
@@ -169,6 +177,7 @@ E A D G B E, от шестой струны к первой.
 ступени семиступенной гаммы и пример транспонирования.
 
 - [Общий исходник TeX](guitar/scales/major-minor-pentatonic.tex)
+- [Скачать атлас с картами пентатоник во всех тональностях на русском (PDF)](https://github.com/zhunkoff/music-reference/releases/latest/download/guitar-scale-atlas.ru.pdf)
 
 <a name="ref-scales-and-chord-tones"></a>
 

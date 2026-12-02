@@ -11,7 +11,7 @@ use File::Temp ();
 use JSON::PP ();
 
 # Loaded after latexmkrc, which owns the document registry and engine settings.
-our (@book_groups, @documents);
+our (@book_groups, @documents, %standalone_only);
 
 # The defaults match those in the standalone TeX sources.
 my %build_options = (
@@ -177,10 +177,11 @@ sub write_book_source {
     my $sections = '';
     for my $group (@book_groups) {
         my $group_title = $group->[$language_index];
-        my $documents = $group->[2];
-        my $first_anchor = $documents->[0][1];
+        my @documents = grep { exists $stems{$_->[1]} } @{$group->[2]};
+        next unless @documents;
+        my $first_anchor = $documents[0][1];
         $sections .= "\\BookGroup{$first_anchor}{$group_title}%\n";
-        for my $document (@$documents) {
+        for my $document (@documents) {
             my $anchor = $document->[1];
             my $title = $document->[$document_title_index];
             $sections .= "\\BookDocument{$stems{$anchor}}{$anchor}{$title}%\n";
@@ -252,7 +253,8 @@ sub build_pdf_target {
         }
         $book_language = $cli{language} if $target eq 'book';
         my @selected = grep {
-            $target eq 'documents' || $target eq 'book' || $_->[1] eq $target
+            $target eq 'documents' || ($target eq 'book' && !$standalone_only{$_->[1]})
+                || $_->[1] eq $target
                 || ($target eq 'guitar-maps' && $guitar_map_documents{$_->[1]})
         } @documents;
         die "Unknown build target '$target'\n" unless @selected;
@@ -283,6 +285,7 @@ sub build_release_pdfs {
     my %release_names = (
         'guitar-chords'        => 'guitar-chords',
         'fretboard'            => 'guitar-fretboard',
+        'guitar-scale-atlas'   => 'guitar-scale-atlas',
         'practice-worksheets'  => 'practice-worksheets',
     );
     my %assets;
@@ -292,6 +295,7 @@ sub build_release_pdfs {
             show_finger_numbers => 'true',
             fretboard_labels => 'notes',
         });
+        push @plan, build_pdf_target('guitar-scale-atlas', $config, { language => $language });
         my %stems = map { $_->{document}[1] => $_->{stem} } @plan;
         $assets{"music-reference.$language.pdf"} = "build/music-reference.$language.pdf";
         for my $section (sort keys %release_names) {
